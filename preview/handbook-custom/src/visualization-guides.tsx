@@ -1,6 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useState, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { captureReaderPortalPosition, restoreReaderPortalPosition, type ReaderPortalPosition } from "./reader-portal-position";
 import { createPortal } from "react-dom";
 import "./visualization-guides.css";
 import "./teaching-experiments.css";
@@ -244,6 +245,7 @@ export function VisualizationGuide({slug, en, pane, onReady}: {
   const isServing = slug === "10-serving-deployment-ai-platform";
   const isData = slug === "11-data-sql-engineering";
   const [host, setHost] = useState<HTMLElement | null>(null);
+  const position = useRef<ReaderPortalPosition | null>(null);
   useLayoutEffect(() => {
     if (!isServing && !isData) return;
     const anchor = pane.current?.querySelector(isServing ? "#fig-10-1" : "#data-plane");
@@ -254,11 +256,16 @@ export function VisualizationGuide({slug, en, pane, onReady}: {
     const firstParagraph = anchor.nextElementSibling;
     const nextBlock = firstParagraph?.nextElementSibling;
     const insertionPoint = isData && nextBlock?.tagName === "PRE" ? nextBlock : anchor;
+    position.current = captureReaderPortalPosition(pane.current, insertionPoint);
     insertionPoint.after(slot);
     setHost(slot);
-    return () => slot.remove();
+    return () => { position.current = null; slot.remove(); };
   }, [slug, pane, en, isServing, isData]);
   useLayoutEffect(() => {
+    if (host) {
+      restoreReaderPortalPosition(position.current);
+      position.current = null;
+    }
     onReady(Boolean(host));
     return () => onReady(false);
   }, [host, onReady]);

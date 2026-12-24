@@ -1,6 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useState, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { captureReaderPortalPosition, restoreReaderPortalPosition, type ReaderPortalPosition } from "./reader-portal-position";
 import { createPortal } from "react-dom";
 import snapshot from "./retrieval-benchmark-data.json";
 import "./teaching-experiments.css";
@@ -112,18 +113,28 @@ function RetrievalBenchmark({ en }: { en: boolean }) {
 
 /** Separate teaching surface under the canonical CH02 retrieval-without-vectors
  * section. It neither replaces the authorization Lab nor adds a second concept-demo. */
-export function RetrievalBenchmarkGuide({en, pane}: {
-  en: boolean; pane: RefObject<HTMLDivElement | null>;
+export function RetrievalBenchmarkGuide({en, pane, onReady}: {
+  en: boolean; pane: RefObject<HTMLDivElement | null>; onReady: (ready: boolean) => void;
 }) {
   const [host, setHost] = useState<HTMLElement | null>(null);
+  const position = useRef<ReaderPortalPosition | null>(null);
   useLayoutEffect(() => {
     const anchor = pane.current?.querySelector("#retrieval-without-vectors");
     if (!anchor) return;
     const slot = document.createElement("div");
     slot.className = "atlas-experiment-slot atlas-retrieval-benchmark-slot";
+    position.current = captureReaderPortalPosition(pane.current, anchor);
     anchor.append(slot);
     setHost(slot);
-    return () => slot.remove();
+    return () => { position.current = null; slot.remove(); };
   }, [pane, en]);
+  useLayoutEffect(() => {
+    if (host) {
+      restoreReaderPortalPosition(position.current);
+      position.current = null;
+    }
+    onReady(Boolean(host));
+    return () => onReady(false);
+  }, [host, onReady]);
   return host ? createPortal(<RetrievalBenchmark en={en}/>, host) : null;
 }

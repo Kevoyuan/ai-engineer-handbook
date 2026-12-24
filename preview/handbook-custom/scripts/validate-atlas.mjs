@@ -60,8 +60,9 @@ assert(main.includes("ch.summaryEn : ch.summaryZh"), "Atlas must use registered 
 assert(main.includes("ch.interactive"), "Atlas must use registered interactive flags");
 assert(main.includes("selectedAtlas.relatedNumbers"), "Inspector must use registered related chapters");
 assert(main.includes('chapterHref(i, "concept-demo")'), "Atlas labs need direct chapter deep links");
-assert(reader.includes('location.hash.split("/")[2] !== "concept-demo"'),
-  "Reader must defer the lab deep link until lazy content is ready");
+assert(reader.includes("pendingAnchor") && reader.includes("(!diagramReady && !benchmarkReady)") &&
+       reader.includes("pendingAnchor.current !== anchor") && reader.includes("jump(anchor.id)"),
+  "Reader must defer and preserve explicit section/lab deep links until lazy content is ready");
 assert(demo.includes('id="concept-demo"') && simulator.includes('id="concept-demo"') && visualGuides.includes('id="concept-demo"') && structuralGuides.includes('id="concept-demo"') && mentalGuides.includes('id="concept-demo"'),
   "Both regular diagrams and the skill simulator must expose the deep-link anchor");
 assert(styles.includes(".atlas-inspector-details") && styles.includes(".atlas-node-actions"),

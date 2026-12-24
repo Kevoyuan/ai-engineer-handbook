@@ -169,6 +169,9 @@ export function Reader({
   const t = (zh: string, e: string) => (en ? e : zh);
   const chapter = chapters[index];
   const pane = useRef<HTMLDivElement>(null);
+  // A lazy teaching portal can be inserted above a deep-linked section after
+  // its first jump. Keep the requested anchor until the reader takes control.
+  const pendingAnchor = useRef<{ hash: string; id: string } | null>(null);
   const chromeMotion = useRef(makeScrollChromeState());
   const [moreOpen, setMoreOpen] = useState(false);
   const [topActionsTarget, setTopActionsTarget] = useState<HTMLElement | null>(null);
@@ -203,6 +206,7 @@ export function Reader({
   }, [chromeVisible]);
   const [data, setData] = useState<ChapterContent | null>(null),
     [diagramReady, setDiagramReady] = useState(false),
+    [benchmarkReady, setBenchmarkReady] = useState(false),
     [error, setError] = useState(false),
     [attempt, setAttempt] = useState(0),
     [tocOpen, setTocOpen] = useState(false),
@@ -215,6 +219,8 @@ export function Reader({
     const controller = new AbortController();
     setData(null);
     setDiagramReady(false);
+    setBenchmarkReady(false);
+    pendingAnchor.current = null;
     setError(false);
     setActive("");
     setProgress(0);
@@ -246,7 +252,7 @@ export function Reader({
     const root = pane.current?.querySelector<HTMLElement>(".canonical-content");
     if (!root) return;
     root.querySelectorAll<HTMLTableElement>("table").forEach((table) => {
-      if (table.closest(".dg2-matrix, .dg2-pyramid, .bfs-g3, .bfs-g4, .bfs-g5, .bfs-g6, .cv-stats"))
+      if (table.closest(".dg2-matrix, .dg2-pyramid, .bfs-g3, .bfs-g4, .bfs-g5, .bfs-g6, .cv-stats, .atlas-prefix-matrix"))
         return;
       const thead = table.querySelector("thead");
       const headers = thead
@@ -287,35 +293,58 @@ export function Reader({
   useEffect(() => {
     if (!data) return;
     const restore = () => {
-      const section = location.hash.startsWith("#read-")
-        ? location.hash.replace(/^#read-/, "")
-        : location.hash.split("/")[2] || "";
-      if (location.hash.includes("/") && section) jump(decodeSection(section));
-      else if (location.hash.startsWith("#read-")) jump(section);
+      const hash = location.hash;
+      const section = hash.startsWith("#read-")
+        ? hash.replace(/^#read-/, "")
+        : hash.split("/")[2] || "";
+      const id = section ? decodeSection(section) : "";
+      pendingAnchor.current = id ? { hash, id } : null;
+      if (id) jump(id);
       else scrollPane()?.scrollTo({ top: 0 });
     };
     restore();
-    const restoreFrame = requestAnimationFrame(restore);
+    const initialHash = location.hash;
+    const initialAnchor = pendingAnchor.current;
+    const restoreFrame = requestAnimationFrame(() => {
+      if (location.hash !== initialHash || pendingAnchor.current !== initialAnchor) return;
+      if (initialAnchor) jump(initialAnchor.id);
+      else scrollPane()?.scrollTo({ top: 0 });
+    });
     const w = window as unknown as { initHandbookInteractions?: () => void };
     w.initHandbookInteractions?.();
     const onHash = () => {
-      const id = location.hash.split("/")[2];
+      const hash = location.hash;
+      const id = hash.split("/")[2];
+      pendingAnchor.current = id ? { hash, id: decodeSection(id) } : null;
       if (id) jump(decodeSection(id));
     };
+    // User input, unlike a programmatic scroll or layout shift, relinquishes
+    // the initial anchor. A later TOC/hash navigation arms a fresh one.
+    const relinquish = () => { pendingAnchor.current = null; };
+    const interactions = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    for (const event of interactions)
+      window.addEventListener(event, relinquish, { capture: true, passive: true });
     window.addEventListener("hashchange", onHash);
     return () => {
       cancelAnimationFrame(restoreFrame);
+      for (const event of interactions) window.removeEventListener(event, relinquish, true);
       window.removeEventListener("hashchange", onHash);
+      pendingAnchor.current = null;
     };
   }, [data, en, chapter.slug, mobile]);
-  // The interactive lesson mounts asynchronously after chapter HTML.
-  // A direct Atlas link must resolve only after the concept-demo anchor exists.
+  // The primary lesson and CH02 benchmark mount asynchronously after the
+  // canonical HTML. A direct section link (including concept-demo) must retain
+  // its original position after those insertions, but never override user input.
   useEffect(() => {
-    if (!data || !diagramReady || !(hasConceptDiagram(chapter.slug) || hasVisualGuide(chapter.slug) || hasStructuralGuide(chapter.slug) || hasNewAtlasLab(chapter.slug))) return;
-    if (location.hash.split("/")[2] !== "concept-demo") return;
-    const frame = requestAnimationFrame(() => jump("concept-demo"));
+    if (!data || (!diagramReady && !benchmarkReady)) return;
+    const anchor = pendingAnchor.current;
+    if (!anchor || anchor.hash !== location.hash) return;
+    const frame = requestAnimationFrame(() => {
+      if (pendingAnchor.current !== anchor || location.hash !== anchor.hash) return;
+      jump(anchor.id);
+    });
     return () => cancelAnimationFrame(frame);
-  }, [data, diagramReady, chapter.slug, mobile]);
+  }, [data, diagramReady, benchmarkReady, chapter.slug, mobile, en]);
   useEffect(() => {
     try {
       localStorage.setItem("handbook-reading-size", JSON.stringify(size));
@@ -391,6 +420,7 @@ export function Reader({
       aria-current={active === s.id ? "location" : undefined}
       onClick={() => {
         setTocOpen(false);
+        pendingAnchor.current = { hash: chapterHref(index, s.id), id: s.id };
         jump(s.id);
       }}
     >
@@ -566,7 +596,7 @@ export function Reader({
           {data && !error && chapter.slug === "02-enterprise-retrieval" && (
             <DiagramBoundary key={"retrieval-benchmark-" + en} en={en}>
               <Suspense fallback={null}>
-                <RetrievalBenchmarkGuide en={en} pane={pane} />
+                <RetrievalBenchmarkGuide en={en} pane={pane} onReady={setBenchmarkReady} />
               </Suspense>
             </DiagramBoundary>
           )}

@@ -27,3 +27,38 @@ No merge or production deployment is part of this pilot. CH08 result-first mobil
 ## Local result on the final pilot
 
 PASS: 10 Python retrieval/projection tests; all three static web contracts, content synchronization, TypeScript/Vite, generated artifact byte parity, and repository HTML validation. Actual browser: 32 configurations (96 prefix states, 96 preserved path-graph states, 192 method/depth comparisons including every recorded question outcome), 64 scoped axe checks with zero tagged violations; 32 legacy Visualization V2 rendered states and 240 remaining-graph scenarios with original directed-edge and geometry assertions; four production static chapter/viewport cases. Impeccable detector reported zero findings on the changed UI source. These are local results; remote PR check is separate.
+
+## Delayed portal scroll regression
+
+CI run 51613448474 reproduced the mobile `#fig-10-r1` start-crop failure. On a
+390px Reader the initial scroll placed the canonical figure at y≈60px. Releasing
+a deliberately held CH10 lazy module moved it to y≈1072px (≈1013px shift).
+This was a real delayed-layout problem as well as a capture race.
+
+The correction:
+- Explicit hash jumps are re-aligned when their primary or secondary portal
+  actually mounts, but only until the reader deliberately takes control.
+- The two pilot portal owners measure a stable downstream DOM marker immediately
+  before insertion and correct only its remaining measured displacement after
+  the portal commits. This keeps manually scrolled content in place without
+  pulling the reader back to an old hash. No fixed timeout or scroll tolerance
+  weakening substitutes for layout correction.
+- The architecture and shared Figure Shell capture fixtures wait for the real
+  chapter lesson mount and fonts, then keep the original viewport and heading
+  assertions. CH10's semantic matrix is exempt from prose table stacking.
+- `reader-late-portal-browser.cjs` deliberately withholds the lazy module
+  until the original page has rendered; it checks canonical and late lab
+  deep links, the secondary CH02 panel, and manual scroll preservation on
+  mobile and desktop. Existing anchor, geometry, and screenshot tests remain.
+
+Final local recheck: both Vite and the regenerated static site passed all 10
+delayed-portal cases. On the reproduced CH10 path, the mobile canonical
+figure stayed at y=59.67 → 59.50px and desktop y=72.36 → 72.25px. After
+explicit manual scrolling, the corresponding figure positions remained
+-420.33 → -420.50px and -407.64 → -407.75px (subpixel rounding only).
+The original six-width architecture-ledger suite, five-width Figure Shell +
+forced-colors suite and four-width Reader pagination suite passed with
+screenshots. Existing risk/parameterized labs, scrollbar, teaching figure layout,
+legacy Visualization V2 smoke, and new teaching-experiment matrix were rerun
+against the same final source. Static HTML validation and generated output
+parity passed. Remote CI is a separate check.

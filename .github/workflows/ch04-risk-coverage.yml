@@ -8,6 +8,7 @@ on:
       - "preview/handbook-custom/UX-CONTRACT.md"
       - "preview/handbook-custom/src/concept-diagrams.tsx"
       - "preview/handbook-custom/src/reader.tsx"
+      - "preview/handbook-custom/src/reader-portal-position.ts"
       - "preview/handbook-custom/src/main.tsx"
       - "preview/handbook-custom/src/handbook.css"
       - "preview/handbook-custom/src/teaching-figures.css"
@@ -24,6 +25,7 @@ on:
       - "preview/handbook-custom/evidence/risk-coverage-browser.cjs"
       - "preview/handbook-custom/evidence/parameterized-labs-browser.cjs"
       - "preview/handbook-custom/evidence/reader-pagination-browser.cjs"
+      - "preview/handbook-custom/evidence/reader-late-portal-browser.cjs"
       - "preview/handbook-custom/evidence/scrollbar-browser.cjs"
       - "preview/handbook-custom/evidence/teaching-figure-layout-browser.cjs"
       - "preview/handbook-custom/evidence/architecture-ledger-browser.cjs"
@@ -125,6 +127,7 @@ jobs:
           PARAMETER_VISUAL_DIR="$PWD/evidence/parameterized-labs-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/risk-coverage-browser.cjs
           PARAMETER_VISUAL_DIR="$PWD/evidence/parameterized-labs-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/parameterized-labs-browser.cjs
           PARAMETER_VISUAL_DIR="$PWD/evidence/parameterized-labs-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/reader-pagination-browser.cjs
+          HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/reader-late-portal-browser.cjs
           SCROLLBAR_VISUAL_DIR="$PWD/evidence/scrollbar-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/scrollbar-browser.cjs
           TEACHING_VISUAL_DIR="$PWD/evidence/teaching-figure-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/teaching-figure-layout-browser.cjs
           ARCH_LEDGER_VISUAL_DIR="$PWD/evidence/architecture-ledger-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/architecture-ledger-browser.cjs
