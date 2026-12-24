@@ -16,6 +16,9 @@ on:
       - "preview/handbook-custom/src/visualization-guides.*"
       - "preview/handbook-custom/src/retrieval-benchmark*"
       - "preview/handbook-custom/evidence/teaching-experiments-browser.cjs"
+      - "preview/handbook-custom/evidence/tracedance-browser.cjs"
+      - "web/chapters/09-reliability-evaluation-observability/index.html"
+      - "handbook/chapters/09-reliability-evaluation-observability.md"
       - "examples/retrieval-lab/**"
       - "docs/design-history/**"
       - "preview/handbook-custom/src/reliability-lab.*"
@@ -133,6 +136,7 @@ jobs:
           ARCH_LEDGER_VISUAL_DIR="$PWD/evidence/architecture-ledger-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/architecture-ledger-browser.cjs
           FIGURE_SHELL_VISUAL_DIR="$PWD/evidence/figure-shell-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/figure-shell-browser.cjs
           EXPERIMENT_VISUAL_DIR="$PWD/evidence/teaching-experiments-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/teaching-experiments-browser.cjs
+          TRACEDANCE_VISUAL_DIR="$PWD/evidence/teaching-experiments-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/tracedance-browser.cjs
           HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/visualization-v2/smoke.cjs
       - name: Save teaching experiment screenshots and measurements
         if: ${{ always() && (steps.browser-review.outcome == 'success' || steps.browser-review.outcome == 'failure') }}

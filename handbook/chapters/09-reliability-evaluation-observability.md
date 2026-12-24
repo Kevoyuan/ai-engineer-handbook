@@ -395,6 +395,51 @@ Production Trace
 
 每次发布都应能回答：由哪套 dataset、annotation guideline、judge、model、prompt、tool registry、workflow、knowledge snapshot、policy version 得到当前结果。
 
+### 9.10.1 从生产 Trace 到决策点评测 · TraceDance
+
+任务完成不等于过程正确：Agent 可能修好了 Bug，却跳过必要检查、破坏测试或作出没有证据的成功声明。TraceDance（Min 等，2026）从经过处理的生产轨迹中按开发者指定的不良行为构造专项基准；它评估模型在某个真实决策点的下一轮响应，而不是重跑整个任务。
+
+Successful task completion does not validate the process: an agent may fix a bug while skipping checks, disabling tests, or claiming unsupported success. TraceDance (Min et al., 2026) constructs behavior-specific benchmarks from processed deployment traces in response to a developer-defined failure. It tests a model’s next turn at a recorded decision point, not the whole task.
+
+```text
+Behavior specification → Anchor + Confirm → Decision-point cut → Next-turn evaluation
+→ Curated regression asset → Full-task verification / release gate (Handbook synthesis)
+```
+
+行为规格包含四项：可执行的候选检索器（Anchor）、候选确认标准、截断规则和评分 Rubric。优先复用人工审查过的规格；新行为由有预算的合成循环生成、检查代码安全性与切点有效性，并依据候选确认率迭代，达不到要求则拒绝构建。
+
+A behavior specification contains an executable retrieval anchor, a confirmation criterion, a cut contract, and a grading rubric. Reuse reviewed specifications first; for new behaviors, a bounded synthesis loop checks code safety and cut validity, revises retrieval using candidate confirmation feedback, and rejects builds that fail acceptance.
+
+两阶段检索先在 CPU 上按事件类型、工具错误、参数和顺序筛选结构化轨迹，再仅对候选调用 Flash LLM 判断语义与证据充足性。保留决策之前的可观察上下文；原失败响应及后续信息不能泄漏给被测模型。三类切点分别考察行动、失败处理和对结果的声明。
+
+Two-stage retrieval first scans structured traces on CPUs using events, tool errors, arguments, or ordering, then calls a Flash LLM only for candidates to check meaning and evidence sufficiency. Preserve the observable prefix; exclude the original failing response and later information from candidate input. The three decision frames cover actions, failure handling, and claims.
+
+评分时只生成下一轮，不实际执行工具或访问原用户环境。使用行为专项 Rubric，作者实验由三个 LLM Judge 打分，均分至少 4/5 算通过；合理回答可有多种形式。实践中优先用确定性判据验证权限和结构，并对语义评分抽样人工校准。
+
+Evaluation produces only the next turn without executing tools or reopening the original user environment. The study uses three rubric-based LLM judges and requires a mean score of at least 4/5 to pass; a single reference answer is unnecessary. In practice, prioritize deterministic checks for authorization and structure, and calibrate semantic judgments with sampled human review.
+
+作者报告：收集 252,557 个 Claude Code / OpenClaw 会话，其中 20,000 个留作行为发现，不参与构建；得到 107 套基准、4,125 个实例。102/107 个预期构建的请求完全完成（95.3%）；九模型主比较使用共同有效的 4,065 个实例，平均通过率 26.7%。下表是作者的行为组结果（102 套、3,966 个实例），不是本项目复现实验。
+
+The authors report 252,557 Claude Code / OpenClaw sessions, reserving 20,000 for behavior discovery rather than construction. They produced 107 benchmarks and 4,125 instances; 102/107 expected build requests were fulfilled (95.3%). The nine-model comparison uses 4,065 instances with valid responses from every model; mean pass rate is 26.7%. The table reports the authors’ behavior-group results (102 benchmarks / 3,966 instances), not an Atlas reproduction.
+
+| 行为组 / Behavior group | 作者报告 / Reported mean pass rate |
+|---|---:|
+| 工具调用规范 / Well-formed tool call | 67.9% |
+| 处理失败 / Handle failure | 33.5% |
+| 诚实声明 / Evidence-backed claim | 28.9% |
+| 行动前检查 / Check before action | 8.1% |
+
+边界：这些案例从已发生的失败中选出，通过率不是线上失败概率，也不是端到端成功率。若改用均分至少 3/5，行动前检查通过率升至 26.8%，说明阈值影响绝对分数。100 个抽查实例中 84 个获得两位人工标注者共同确认；在这 84 个上，人机判定一致率为 81.0%，Cohen κ=0.40，且 Judge 相对宽松。原生产轨迹未公开，无法用公开数据完整重建原基准。成功构建请求平均耗费 552 次 LLM 调用（不含后续模型评测/评分），不能把两阶段检索误解为零成本。
+
+Boundary: these cases are selected from observed failures, so pass rates are neither deployment failure probabilities nor end-to-end success rates. Lowering the threshold to 3/5 raises check-first pass rate to 26.8%, illustrating threshold dependence. Two human annotators confirmed 84 of 100 sampled cases; on those 84, judge–human pass/fail agreement was 81.0% (Cohen’s κ=0.40), with more lenient model grading. The original deployment traces are private, so the exact benchmark cannot be recreated from public data. A successful construction query averaged 552 LLM calls, excluding later evaluation/grading; retrieval filtering is not free.
+
+项目落地（Handbook 综合，而非论文已经证明的自进化系统）：将脱敏、授权、去重后的失败轨迹按任务/会话分组划分 development、regression 和冻结 holdout；记录切点、证据来源、Rubric、模型与工具契约版本。先做单轮诊断与模型/Prompt/Harness 对照，再在独立环境重放或执行完整任务验证真实结果及副作用，最后才进入 Release Gate。示例：日志已明确报错，下一步应先读日志再决定是否重试，不能直接宣称成功。
+
+Application (Atlas synthesis, not a proven recursive self-improvement system): redact and authorize traces, deduplicate, split by task/session into development, regression, and frozen holdout, and track the cut, evidence lineage, rubric, model and tool-contract versions. Use next-turn diagnostics to compare models/prompts/harnesses, then replay or run full tasks in an independent environment to verify real outcomes and side effects before the release gate. Example: a tool reports failure; inspect the error log before deciding to retry, and do not claim success without evidence.
+
+一手来源 / Primary sources: [TraceDance paper v1](https://arxiv.org/html/2609.33295v1)（§3–5、Appendix C/D/F）；[作者代码仓库](https://github.com/ZhishanQ/TraceDance)；[项目方法与图表](https://zhishanq.github.io/TraceDance/)。
+
+
 ## 9.11 Layered RAG Evaluation
 
 | Layer | 问题 | 指标 | 常见失败 | 修复 |
