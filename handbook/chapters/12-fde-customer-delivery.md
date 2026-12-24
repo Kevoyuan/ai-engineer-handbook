@@ -38,7 +38,7 @@ Keep an explicit **assumption log**: statement, evidence, uncertainty, owner, va
 
 ## 12.3 Walking skeleton: reduce integration uncertainty early
 
-A walking skeleton is the **smallest live end-to-end path** through *all critical architectural boundaries*. It may use a trivial dataset and poor initial ranking, but must prove that authentication, network path, ingestion, retrieval, tool execution, logging and rollback can function together.
+A walking skeleton is the **smallest live end-to-end path** through *all critical architectural boundaries*. It may use a trivial dataset and poor initial ranking, but must prove the relevant authentication, network, ingestion, retrieval, tools, logging and recovery interfaces for that system. A local logic fixture is not a deployed customer-environment walking skeleton.
 
 ```text
 one real customer identity
@@ -146,7 +146,7 @@ The credible answer is the discovery and safety reasoning, not “I would use RA
 
 ## 12.10 Concept ownership across the FDE curriculum
 
-The [FDEInterviews Concepts catalog](https://www.fdeinterviews.com/concepts) presents **167 concepts in ten tracks**. The Atlas maps the track **topics**, not the vendor's proprietary learning material, to long-lived technical owners:
+The [FDEInterviews Concepts catalog](https://fdeinterviews.com/concepts) contained 167 concepts across ten tracks at the 2026-10-08 snapshot. On 2026-12-24 it lists 201 concepts ([map](https://fdeinterviews.com/map)); the 34 net additions have not been independently mapped. Historical coverage counts below remain tied to the 167 snapshot. The Atlas maps the track **topics**, not the vendor's proprietary learning material, to long-lived technical owners:
 
 | FDE original track | Atlas primary home |
 |---|---|
@@ -264,7 +264,7 @@ No **identity**, **authoritative order state**, or **write permission** may orig
 
 For this teaching case, the unique deduplication key is **(tenant_id, source, source_event_id)**. Conflicting payloads under the same event ID must be quarantined, not silently overwritten. \`source_version\` is comparable **within its declared source/order stream**, not necessarily across different vendors. Event-time order and ingestion order are different. The source-of-truth decision is a separate business contract.
 
-Bronze keeps raw source and offsets. Silver enforces schema and idempotent upserts of source events, preserving late events and tombstones. Gold exposes a consistent **point-in-time, permission-scoped** view of the order and its causal evidence. **Delta CDF only records changes after it is enabled and has finite retention; it is not automatically a permanent audit log.** Archive material if long-term replay is contractual.
+Bronze keeps raw source and offsets. Silver enforces schema and idempotent upserts of source events, preserving late events and tombstones. Gold exposes a consistent **point-in-time, permission-scoped** view of the order and its causal evidence. **Legacy Delta CDF records changes after enablement, while Databricks automatic CDF computes changes on eligible tables at read time. Both have finite available history and neither is a permanent audit log.** [Current Databricks CDF](https://docs.databricks.com/aws/en/tables/features/change-data-feed). Archive material if long-term replay is contractual.
 
 **Do not** compute status by a global \`MAX(event_time)\` if one carrier's clock is unreliable. If a delivered event appears at 10:20 and a handoff event at 10:30, the system should say “recorded order appears inconsistent,” not declare that delivery physically happened before handoff. If either event is missing, use \`INSUFFICIENT_EVIDENCE\`, not a fabricated chronology.
 
@@ -331,6 +331,7 @@ Define a **reviewed** case as successful only if it is authorized, grounded, cor
 \`\`\`text
 task_success_rate = accepted_correct_tasks / all_eligible_tasks
 cost_per_successful_task = all_attributed_run_cost / accepted_correct_tasks
+# Undefined when accepted_correct_tasks == 0; report total cost and zero successes.
 source_freshness_lag = query_visible_time - source_commit_time
 \`\`\`
 
@@ -378,7 +379,7 @@ This section is the **canonical system-level case owner**. Refer to CH11 for CDC
 
 ## 12.12 FDE Curriculum Coverage Audit: topic signals are not readiness scores
 
-The source curriculum lists **167 concepts in ten original FDE tracks**. The [single-owner concept crosswalk](../references/fde-2026-concept-crosswalk.md) maps each item to CH01–12. The [per-concept evidence audit](../references/fde-2026-coverage-audit.md) examines **each assigned canonical chapter**, including this branch's new CH10 §10.26 and CH11 §11.10, to locate direct terminology/alias evidence:
+The 2026-10-08 source snapshot listed **167 concepts in ten original FDE tracks**; this is a historical audit, not the current 201-topic curriculum. The [single-owner concept crosswalk](../references/fde-2026-concept-crosswalk.md) maps each item to CH01–12. The [per-concept evidence audit](../references/fde-2026-coverage-audit.md) examines **each assigned canonical chapter**, including this branch's new CH10 §10.26 and CH11 §11.10, to locate direct terminology/alias evidence:
 
 | Source-text audit grade | 2026-10-08 branch baseline | What it actually means |
 |---|---:|---|
@@ -397,17 +398,17 @@ The source curriculum lists **167 concepts in ten original FDE tracks**. The [si
 
 **Editorial priority:** P0 production architecture (CH10 §10.26), data engineering (CH11 §11.10), customer discovery and handoff (CH12 §12.11), authorization (CH02), and eval gates (CH09). Fill true technical gaps instead of creating duplicate “interview” chapters. The [Q10–Q23 research ledger](../references/fde-2026-answers-02-04-provenance.md) documents primary-source checks and unexecuted limitations; earlier [Q1–Q9 ledger](../references/fde-2026-verified-answer-ledger.md) remains separate.
 
-**Release boundary:** this phase is pushed to a feature branch for review. The source, bilingual Reader fragment, report and local build artifacts do not imply Vercel production has been deployed. No production release should occur without an explicit later request.
+**Historical release boundary:** this work was merged through [PR #70](https://github.com/Kevoyuan/ai-engineer-handbook/pull/70) on 2026-10-08. A merge and local build do not independently prove deployment to Vercel.
 
 ## 12.13 Interview readiness vs evidence discoverability · Stages 05–06
 
 On the 2026-10-08 review branch, we added **independently researched Q24–Q39** across CH01/08/09/11, with an executable stdlib mini-lab. These cover ML optimization, leakage, calibrated prediction, rare-class metrics, synthetic evaluation, CSV input integrity, sliding windows, heap-based Top-K, DAG dependency validation and negative tool-authorization tests. See the [Q24–Q39 provenance ledger](../references/fde-2026-answers-05-06-provenance.md).
 
-**Audit updated:** 136 heading signals, 31 body signals, zero remaining direct-name gaps out of 167. This is *not* a claim that 130 topics are completely taught. Some were already correctly explained using different terminology; the new sections add concrete counterexamples and first-party references, but no customer deployment or proprietary question-answer key was accessed.
+**Audit updated:** 136 heading signals, 31 body signals, zero remaining direct-name gaps out of 167. This is *not* a claim that all 167 historical topics are completely taught. Some were already correctly explained using different terminology; the new sections add concrete counterexamples and first-party references, but no customer deployment or proprietary question-answer key was accessed.
 
 A strong FDE candidate still needs to solve an unseen problem under constraints: choose a safe data path, explain the failure mode, implement or sketch working code, and defend the metric and security boundary. A growing keyword index is not a substitute for those capabilities.
 
-The changes are retained on a **GitHub Draft PR only**. Do not infer Vercel publication from generated Reader content or a passing offline build.
+The historical changes were merged through [PR #70](https://github.com/Kevoyuan/ai-engineer-handbook/pull/70) on 2026-10-08. Do not infer Vercel publication from generated Reader content or a passing offline build.
 
 ## 12.14 Stage 07: 37 previously unlocated concepts independently reviewed
 
@@ -417,7 +418,7 @@ The 167-row audit now reports **H136 / B31 / N0**, which means all 167 topic nam
 
 Verification assets: the [stdlib mini-lab](../../examples/fde-interview-engineering/) now adds negative tests for index/encoder version mismatch, ACL revocation, fair per-tenant token bucket and bitemporal feature training lookups. These tests simulate invariants; real identity verification, distributed concurrency, embedding quality, privacy compliance, EU legal interpretation and customer performance remain untested.
 
-**Release boundary:** Changes remain on Draft PR #70 only. Do not merge main, build web/site production assets or deploy/promote Vercel without explicit later user instructions.
+**Historical release boundary:** [PR #70](https://github.com/Kevoyuan/ai-engineer-handbook/pull/70) was merged 2026-10-08; no deployment claim follows from that fact.
 
 
 ## 12.15 FDE Interview Readiness Audit: 36 prioritized concepts, six evidence dimensions
@@ -473,4 +474,25 @@ business outcome + source of truth + authorized identity
   → primary docs and explicitly unverified assumptions
 ```
 
-The bilingual DESIGN-aligned presentation fragment is `web/assets/ch12-fde-interview-readiness.html`, registered as `fde-readiness-audit-08`. This phase remains on **Draft PR #70 only**, with no `main` merge, production `web/site` regeneration, or Vercel release.
+The bilingual DESIGN-aligned presentation fragment is `web/assets/ch12-fde-interview-readiness.html`, registered as `fde-readiness-audit-08`. This phase was merged in [PR #70](https://github.com/Kevoyuan/ai-engineer-handbook/pull/70) on 2026-10-08; deployed status is not established by that merge alone.
+
+## 2026-12-24 primary-source review · verified corrections and scope
+
+### §12.3 / §12.10–15 交付与历史审计
+
+Walking skeleton 必须贯通本系统相关接口，教学 fixture 不证明部署。167 概念是 2026-10-08 历史快照，当前目录 201（12 月24 日），34 个净新增尚未映射。PR #70 已合并但不证明 Vercel 部署。
+
+- [fdeinterviews.com — concepts](https://fdeinterviews.com/concepts)
+- [fdeinterviews.com — map](https://fdeinterviews.com/map)
+- [github.com — 70](https://github.com/Kevoyuan/ai-engineer-handbook/pull/70)
+- [openai.com — reference](https://openai.com/index/forward-deployed-engineering-means/)
+- [sre.google — reference](https://sre.google/workbook/implementing-slos/)
+
+### §12.11 业务事实与成本
+
+旧 CDF 与 automatic CDF 不同，均非永久审计日志；权限、失败恢复、实际业务效果必须核验。成功任务为零时每成功任务成本未定义。
+
+- [docs.databricks.com — change-data-feed](https://docs.databricks.com/aws/en/tables/features/change-data-feed)
+- [docs.aws.amazon.com — rel_prevent_interaction_failure_idempotent.html](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_idempotent.html)
+
+**Audit boundary:** 全章阅读/结构审阅与重点事实一手核对，非每项主张、所有旧引用或独立性能实验的认证。见 [全书核验记录](../verification/2026-12-24-primary-source-audit.md)。

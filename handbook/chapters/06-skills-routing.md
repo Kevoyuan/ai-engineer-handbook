@@ -919,7 +919,7 @@ LLM proposes
 | handoff | 转移给接收 Agent，接手当前分支 | specialist 接着与用户处理退款 |
 | agent as tool | manager 保留最终回复责任 | specialist 返回一个有界分析结果 |
 
-默认 handoff 会传递对话历史；按数据边界筛选/脱敏，而不是把历史当授权。Python `input_type` 约束的是转交 metadata，不替代接收 Agent 主输入，也不动态选择目的地。`is_enabled` 控制可见候选；依赖已解析参数的授权应在 `on_handoff` 开始处检查，并在拒绝时抛出失败，不能正常返回后仍转交。跨 Agent 的业务权限仍由 Host Policy 执行，见 §6.3 / §6.6。
+默认 handoff 会传递对话历史；按数据边界筛选/脱敏，而不是把历史当授权。Python SDK 的 server-managed conversation (`conversation_id` / `previous_response_id` / `auto_previous_response_id`) 不支持 handoff input filter；需要隔离时使用独立 run 和显式筛选输入，详见 [Handoffs](https://openai.github.io/openai-agents-python/handoffs/) 与 [RunConfig](https://openai.github.io/openai-agents-python/ref/run_config/)。Python `input_type` 约束的是转交 metadata，不替代接收 Agent 主输入，也不动态选择目的地。`is_enabled` 控制可见候选；依赖已解析参数的授权应在 `on_handoff` 开始处检查，并在拒绝时抛出失败，不能正常返回后仍转交。跨 Agent 的业务权限仍由 Host Policy 执行，见 §6.3 / §6.6。
 
 ### 6.9.5 Intent Routing ≠ Capability Routing ≠ Authorization
 
@@ -1093,13 +1093,14 @@ Sources:
 
 TypeSafe AI 在 2026-09-15 发布的 Jev 是这一设计空间中的一个具体实现。TypeSafe 将它称为 **System One Model**：输入可以是自然语言或结构化 program state，但输出不是自由文本，而是预先定义的 typed probabilistic decisions。
 
-官方当前公开三类 decision primitive（Noul 是正式名称，不是 Bool 的拼写错误）：
+截至 2026-12-24，[TypeSafe 官方简介](https://docs.typesafe.ai/introduction) 公开四类 decision primitive（Noul 是正式名称，不是 Bool 的拼写错误）：
 
 | Primitive | 语义 | 典型用途 |
 |---|---|---|
 | **Noul** | 返回命题为真的概率 `noul ∈ [0,1]`，业务 yes/no 由阈值策略决定 | 风险判断、条件 gate、是否升级 |
 | **Choice** | 从给定候选集合中选择，并返回候选分布 / confidence | Intent、Route、Tool / Capability selection |
 | **Score** | 在给定 scale 上输出 rating，并返回 level distribution / confidence | 质量、风险、优先级、相关性评分 |
+| **Box** | 图像定位，返回 top/bottom/left/right 与 confidence | 结构化视觉定位 |
 
 因此更合适的心智模型不是：
 
@@ -1309,7 +1310,7 @@ dependent judgments
 
 ### 6.10.6 Confidence、Benchmark 与 Product boundary
 
-官方核验日期：2026-10-03。Jev 官网与发布文仍提供 early access 入口。TypeSafe 报告 70–500 ms 响应范围，并说明公开 eval 通常从美国西海岸访问服务；这是 vendor observation，未在本次维护中独立复现，不是地域无关的 P95 或 SLA。工作流 benchmark 也不能当成用户业务的绝对正确率。
+历史核验日期：2026-10-03；当时官网提供 early access。2026-12-16 [Jev 1.16](https://typesafe.ai/blog/jev-1-16) 发布为首个 LTSafe 版本；可用性和生命周期以厂商当前合同为准。TypeSafe 报告 70–500 ms 响应范围，并说明公开 eval 通常从美国西海岸访问服务；这是 vendor observation，未在本次维护中独立复现，不是地域无关的 P95 或 SLA。工作流 benchmark 也不能当成用户业务的绝对正确率。
 
 当前 TypeSafe 文档区分 `probabilities` 与 `confidence`。Choice 的 confidence 是候选概率相对均匀分布的归一化集中度：
 
@@ -1320,7 +1321,7 @@ confidence = (p_max - 1/n) / (1 - 1/n)
 
 它不是经验正确率；Score 的 confidence 还使用有序等级的距离，Noul 没有单独 confidence 字段。“报 90% confidence 就有 90% 正确率”应删除。概率校准是同一分布上的群体统计性质，需要本地留出集和分片验证，不是单次决定的保证。
 
-OpenAI Decisions API 的存在可由 2026-09-29 官方 DevDay recap 核实：使用 Luna，对 text/image context 和预定义答案做封闭决策，发布时为 limited preview。此次未找到可核验的公开 endpoint contract 或“150 ms”官方性能依据，也没有核实广泛开放；只保留有限预览的实现例，不提供猜测接口、不把第三方同名站点当 OpenAI 文档，更不假设其 schema 与 Jev 相同。
+OpenAI Decisions API 从 limited preview 演进至公开 GA；截至 2026-12-24，官方 [Decisions API](https://openai.com/index/decisions-api/) 和 [API guide](https://developers.openai.com/api/docs/guides/decisions) 描述 `POST /v1/decisions`，支持 GPT-6 Luna 的 probability / choice / score、文本/图像/JSON context 与每请求最多 400 个问题。厂商报告的性能改善不是独立 benchmark，不推断固定毫秒数，也不假设 schema 与 Jev 相同。
 
 模型名称方面，Anthropic 官方已列出 Claude Sonnet 5.5 与 Claude Opus 5.5，并将 Sonnet 定位为较快、较低成本的补充。它们可作为按任务难度升级的当期例子，但“简单/困难”分界仍应由自己的 eval 决定，不能从名称推导固定路由准确率或延迟。主设计保持 model-agnostic。
 
@@ -1455,4 +1456,26 @@ User intent + explicit scope
 
 **Release non-goals:** never allow “the LLM thought payment approved” to trigger a transfer; never reuse a prompt assertion as the approval credential. On write timeout treat outcome as **unknown**, and reconcile under the gateway's own idempotency contract (CH10 §10.25–26). Confirm protocol version, mandate formats, issuer/merchant support and legal policy independently before implementing.
 
-**Sources:** [AG-UI protocol reference (maintainer repository)](https://github.com/ag-ui-protocol/ag-ui/blob/main/docs/introduction.mdx); [AP2 reference website](https://ap2-protocol.org/); [MCP specification](https://modelcontextprotocol.io/specification/2025-11-25); [A2A protocol](https://a2a-protocol.org/latest/). Cross-chapter: CH08 owns task/control state; CH10 owns trusted identity, approval and idempotency.
+**Sources:** [AG-UI protocol reference (maintainer repository)](https://github.com/ag-ui-protocol/ag-ui/blob/main/docs/introduction.mdx); [AP2 reference website](https://ap2-protocol.org/); [MCP specification (2026-07-28)](https://modelcontextprotocol.io/specification/2026-07-28); [A2A protocol](https://a2a-protocol.org/latest/). Cross-chapter: CH08 owns task/control state; CH10 owns trusted identity, approval and idempotency.
+
+## 2026-12-24 primary-source review · verified corrections and scope
+
+### §6.5 / §6.11 协议更新
+
+Agent Skills 具备标准 name/description 和按需加载；业务注册表不是 SKILL.md Schema。MCP 2026-07-28 Core 与可选 Tasks、Beta Skills 扩展须协商支持；远程技能代码和说明仍需信任边界。
+
+- [agentskills.io — specification](https://agentskills.io/specification)
+- [modelcontextprotocol.io — changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog)
+- [skills.extensions.modelcontextprotocol.io — skills](https://skills.extensions.modelcontextprotocol.io/specification/beta/skills)
+- [tasks.extensions.modelcontextprotocol.io — tasks](https://tasks.extensions.modelcontextprotocol.io/specification/2026-07-28/tasks)
+
+### §6.9–6.10 决策 API
+
+TypeSafe 当前有 Choice/Score/Noul/Box，Jev 1.16 已在 12 月16 日发布；OpenAI Decisions API 已 GA，使用预定义问题及 `POST /v1/decisions`；confidence 不等于真实正确率。Agents SDK server-managed conversation 不支持 handoff input filter。
+
+- [docs.typesafe.ai — introduction](https://docs.typesafe.ai/introduction)
+- [typesafe.ai — jev-1-16](https://typesafe.ai/blog/jev-1-16)
+- [developers.openai.com — decisions](https://developers.openai.com/api/docs/guides/decisions)
+- [openai.github.io — reference](https://openai.github.io/openai-agents-python/handoffs/)
+
+**Audit boundary:** 全章阅读/结构审阅与重点事实一手核对，非每项主张、所有旧引用或独立性能实验的认证。见 [全书核验记录](../verification/2026-12-24-primary-source-audit.md)。

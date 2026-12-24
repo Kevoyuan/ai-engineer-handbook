@@ -2831,7 +2831,7 @@ CAS
 
 ### 8.13.9 DeepSeek Harness：哪些视频细节有一手依据
 
-当前官方 / source-backed Agent Teams 设计确实包括：
+历史 2026-08 source-backed Agent Teams 设计包括下文所列机制（不是当前全部实现细节）；2026-12-24 核对当前 [Team README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/team/agent-team/README.md)：root 与可继续的 descendants 组成 team，subagent runtime 管生命周期和消息；ancestor 可中断 descendant，root 负责重新分派任务，旧 Team mailbox queued/delivered 条目仅为历史记录。
 
 ~~~text
 Lead + durable teammates
@@ -3026,7 +3026,7 @@ Handbook corrections / synthesis:
 - “Lead 最终裁决”改成 authority matrix：Lead 可以拥有 orchestration authority，但高风险决策仍由 Policy / Human Gate 控制；
 - 未保留未经公开一手资料支持的 Claude Code 内部函数名 createSubagentContext；
 - Anthropic 官方公开 guidance 支持将 subagent 用于 isolated context / independent workstream，并公开 Tool allow/disallow policy；
-- DeepSeek Harness 当前实验性 Agent Teams 一手资料确认 task DAG、CAS revision、write-scope overlap warning、Lead-only teammate lifecycle；
+- 历史 DeepSeek Agent Teams 一手资料确认 task DAG、CAS revision、write-scope overlap warning；当前生命周期边界以 [Team README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/team/agent-team/README.md) 为准，不再概括为 Lead-only。
 - 明确 DeepSeek writeScopes 只是 advisory，不是 lock；
 - 明确 DeepSeek Harness 当前不会自动创建 Git worktree，worktree isolation 是 deployment / external harness strategy；
 - 区分 task-board CAS 与真实 filesystem write conflict；
@@ -3430,8 +3430,8 @@ Pi 当前 edit tool 是一个很好的 ACI 例子。
 
 ~~~text
 oldText
-→ exact match
-→ must be unique
+→ try exact, then normalized/fuzzy matching
+→ normalized match must be unique
 
 multiple edits
 → matched against the same original file
@@ -4412,9 +4412,9 @@ version compatibility
 
 > **A handoff should transfer a typed, validated artifact plus explicit workflow state—not just a message.**
 
-### 8.15.6 三层 Handoff Validation
+### 8.15.6 四层 Handoff Validation
 
-视频里提出的三层校验可以保留，并更严格地定义为：
+将原来的三层校验扩展为以下四类（是否需要 outcome acceptance 取决于任务）：
 
 #### Layer 1 · Structural / Schema Validation
 
@@ -5705,7 +5705,7 @@ Verified implementation / architecture examples:
 - Anthropic Research multi-agent system uses an orchestrator-worker architecture with a Lead coordinating parallel subagents and synthesizing findings.
 - Anthropic Building Effective Agents documents the orchestrator-workers pattern as one workflow architecture, not the only possible multi-agent topology.
 - A2A v1.0 is a production-ready open protocol for agent-to-agent communication and collaboration across frameworks/vendors, demonstrating that direct/peer agent communication is not inherently a demo-only anti-pattern.
-- DeepSeek Harness current Agent Teams uses durable task snapshots, monotonic revision/CAS, dependencies and process-local message retry/de-duplication; its documentation explicitly does not claim cross-process exactly-once, and writeScopes are advisory rather than locks.
+- Historical DeepSeek Agent Teams used process-local message retry/de-duplication. Current [Team README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/team/agent-team/README.md) separates subagent messaging from team task state; durable task snapshots, monotonic revision/CAS, dependencies and advisory writeScopes do not imply cross-process exactly-once or a lock.
 
 Sources:
 
@@ -6575,3 +6575,26 @@ Harness 的最小职责是生命周期、权限与资源预算、可取消的执
 
 - [Anthropic: Building effective AI agents](https://www.anthropic.com/research/building-effective-agents)
 - [Anthropic: Effective context engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+
+## 2026-12-24 primary-source review · verified corrections and scope
+
+### §8.13–8.17 Runtime 版本和恢复
+
+DeepSeek 当前团队生命周期由 subagent runtime 管理，旧 mailbox 仅历史；Pi edit 有 normalized/fuzzy fallback。LangGraph interrupt 恢复从节点开头重执行；Temporal replay 不代表 activity 外部副作用 exactly-once，租约失效需资源端 fencing。取消请求不证明所有子进程停止。
+
+- [github.com — README.md](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/team/agent-team/README.md)
+- [github.com — edit-diff.ts](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/edit-diff.ts)
+- [docs.langchain.com — interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts)
+- [docs.temporal.io — activity-definition](https://docs.temporal.io/activity-definition)
+- [github.com — process_group.rs](https://github.com/openai/codex/blob/main/codex-rs/utils/pty/src/process_group.rs)
+
+### §8.13 / §8.15 新实践：有界 Outcomes、事件驱动运行
+
+12 月 14 日 Agents API Outcomes Beta 允许独立评价并有限修订；max_iterations 包含第一次评估，通过不等于授权或确定性验收。Performance Factory 将告警、调查、人工审查修复与部署后复验串成工作流。DeepSeek Headless 用真实退出码和 final.reason 判断执行状态，再验收业务产物。
+
+- [developers.openai.com — outcomes](https://developers.openai.com/api/docs/guides/agents-api/sessions/outcomes)
+- [developers.openai.com — sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions)
+- [openai.com — reference](https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/)
+- [github.com — README.md](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/headless/README.md)
+
+**Audit boundary:** 全章阅读/结构审阅与重点事实一手核对，非每项主张、所有旧引用或独立性能实验的认证。见 [全书核验记录](../verification/2026-12-24-primary-source-audit.md)。

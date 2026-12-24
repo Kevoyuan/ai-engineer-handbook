@@ -2080,7 +2080,7 @@ Agent proposes create_invoice(order=123)
  → commit one business effect, log trace
 ```
 
-**Important vendor boundary:** Stripe's API reference states that its idempotency mechanism replays the first recorded response body and status for a key (including a `500`), checks parameter mismatches, and allows pruning keys once they are at least 24 hours old. Those details are **Stripe-specific**. Do not assume every CRM/queue/payment connector supports the same key retention or result semantics. A replayed `500` is not evidence that the user should create a fresh key automatically.
+**Important vendor boundary:** Stripe API v1's [idempotency reference](https://docs.stripe.com/api/idempotent_requests) states that it replays the first recorded response body and status for a key (including a `500`), checks parameter mismatches, and allows pruning keys once they are at least 24 hours old. Those details are **Stripe API v1-specific**; [API v2](https://docs.stripe.com/api-v2-overview#idempotency) applies idempotency to POST/DELETE and retries failed or partially failed work without repeating successful effects under its documented 30-day scope. Do not assume every CRM/queue/payment connector supports the same key retention or result semantics. A replayed `500` is not evidence that the user should create a fresh key automatically.
 
 | Situation | Host action | Why |
 |---|---|---|
@@ -2093,7 +2093,7 @@ Metrics: duplicate-effect rate, idempotency conflict rate, unknown-outcome recon
 
 ### Q9 · Why do exponential retries still melt a service under load?
 
-Every failed call still consumes capacity. If three layers each retry up to three times, the theoretical downstream attempts for one logical operation can compound to `3 × 3 × 3 = 27` (**illustrative maximum**, not an AWS measurement). Synchronized exponential delays without random jitter can produce periodic retry spikes. A robust host selects a **single retry-owning layer** where possible, caps both attempts and elapsed time, randomizes delay, and sheds load when overloaded.
+Every failed call still consumes capacity. If three layers each make at most three total attempts (initial + two retries), the theoretical downstream attempts for one logical operation can compound to `3 × 3 × 3 = 27`; three retries *after* the initial attempt per layer would instead give `4³ = 64` (**illustrative maximum**, not an AWS measurement). Synchronized exponential delays without random jitter can produce periodic retry spikes. A robust host selects a **single retry-owning layer** where possible, caps both attempts and elapsed time, randomizes delay, and sheds load when overloaded.
 
 ```text
 deadline budget + service retry policy
@@ -2186,7 +2186,7 @@ operation_id + tenant + allowed tool + immutable parameters
  → emit audit event; human approval for irreversible changes
 ``
 
-**Limitations**: exactly-once effects across independent DB/queue/payment systems require explicit transactional or reconciliation design. The Stripe first-result replay rules are specific to Stripe; do not universalize the reported TTL or 500 behavior.
+**Limitations**: exactly-once effects across independent DB/queue/payment systems require explicit transactional or reconciliation design. The Stripe first-result replay rules are specific to API v1; API v2 has different semantics; do not universalize the reported TTL or 500 behavior.
 
 ### 10.26.4 Q13 · Ontology, knowledge graph and metric view: which boundary owns meaning?
 
@@ -2434,3 +2434,27 @@ Palantir's official architecture center emphasizes **Foundry + AIP + Apollo** as
 **Key interview question:** “Which existing enterprise system owns the order, status semantics, tenant permissions and approval?” Determine that before prescribing any Palantir SKU or any generic LLM orchestration graph.
 
 **Sources:** [Palantir official AIP/Foundry/Apollo architecture](https://www.palantir.com/docs/foundry/architecture-center/platforms), [Foundry Ontology introductory concepts](https://www.palantir.com/docs/foundry/getting-started/introductory-concepts), [AIP architecture](https://www.palantir.com/docs/foundry/architecture-center/aip-architecture). Gotham product-specific capabilities are **not comprehensively audited** in this chapter and must be verified for each proposed deployment.
+
+## 2026-12-24 primary-source review · verified corrections and scope
+
+### §10.4–10.16 Serving / sandbox
+
+Prefix Cache 复用符合条件的缓存块，非所有输入必然免计算。分别测 TTFT、TPOT、ITL、请求延迟、排队；Firecracker 125ms 是特定配置到 init 非 agent readiness，供应商性能不能平移。Codex 沙箱区分 OS（含 Windows MXC），不可统称 microVM。
+
+- [docs.vllm.ai — reference](https://docs.vllm.ai/en/v0.35.0/design/prefix_caching/)
+- [docs.vllm.ai — reference](https://docs.vllm.ai/en/v0.34.0/benchmarking/cli/)
+- [github.com — SPECIFICATION.md](https://github.com/firecracker-microvm/firecracker/blob/main/SPECIFICATION.md)
+- [openai.com — reference](https://openai.com/index/inside-the-codex-sandbox/)
+
+### §10.25–10.28 retry、事务、模型服务
+
+三层各三次总尝试是27；各首次加三次重试是64。Stripe v1 缓存首次结果含500，v2 部分失败语义不同。CAP 的正式一致性是线性一致，不是 uptime；Speculative decoding 正确采样保留目标分布不保证同字符串。
+
+- [aws.amazon.com — reference](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
+- [docs.stripe.com — idempotent_requests](https://docs.stripe.com/api/idempotent_requests)
+- [docs.stripe.com — api-v2-overview#idempotency](https://docs.stripe.com/api-v2-overview#idempotency)
+- [groups.csail.mit.edu — Brewer2.pdf](https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf)
+- [arxiv.org — 2309.06180](https://arxiv.org/abs/2309.06180)
+- [arxiv.org — 2211.17192](https://arxiv.org/abs/2211.17192)
+
+**Audit boundary:** 全章阅读/结构审阅与重点事实一手核对，非每项主张、所有旧引用或独立性能实验的认证。见 [全书核验记录](../verification/2026-12-24-primary-source-audit.md)。

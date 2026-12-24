@@ -489,7 +489,7 @@ cost_per_successful_task
 = cost_per_task / task_success_rate
 ```
 
-以上分母必须来自同一统计窗口与任务集合，失败任务的成本也计入；成功数为 0 时指标未定义，应单独报告总成本和零成功。Token 费用按输入、输出、缓存等实际计价分别求和；`平均单次成本 × 平均重试次数` 只有口径一致时才是可用近似，不能忽略重试任务更贵等相关性。
+以上分母必须来自同一统计窗口与任务集合，失败任务的成本也计入；成功数为 0 时指标未定义，应单独报告总成本和零成功。Token 费用按输入、输出、缓存等实际计价分别求和；按逻辑任务累加首次调用及所有重试、工具、审核成本；均值乘积仅是相关性很弱且次数包含首次调用时的粗略近似。
 
 成本有两根杠杆：
 
@@ -604,11 +604,13 @@ explicit feedback · inferred sentiment · thread outcome
 课程示例使用：
 
 ```python
-client.create_feedback(
-    key="user_sentiment",
-    score=1 if reaction == "liked" else 0,
-    trace_id=trace_id,
-)
+if reaction in ("liked", "disliked"):
+    client.create_feedback(
+        key="user_sentiment",
+        score=1 if reaction == "liked" else 0,
+        trace_id=trace_id,
+    )
+# missing/unknown reaction is not a negative label
 ```
 
 `trace_id` 把反馈绑定到具体 Trace。课程采用 Binary Score，并允许在需要阶段归因时把反馈挂到 Child Run。
@@ -1278,7 +1280,7 @@ retry with the same instructions
 → same failure cause
 ~~~
 
-重试改变的是采样，不是导致失败的结构。因此更合理的方向是：在重跑之前先改执行设置。
+对于可恢复瞬态故障，有限重试可能足够；若结构性故障持续出现，应提出更改。随机行为差异并不自动证明因果关系，须固定评价条件并重复配对对照。
 
 Harness²（Google Research 开源研究框架，arXiv 2610.14224，2026）把这件事做成了可检验的实验流程，同时保持模型权重不变：
 
@@ -1417,7 +1419,7 @@ External verification:
 - ExpeL: trajectories can be distilled into experiential knowledge and recalled at inference time.
 - Voyager: experience can become a reusable executable skill library without fine-tuning the underlying LLM.
 - Continual fine-tuning research documents catastrophic forgetting as a real risk.
-- Current OpenAI model-optimization guidance treats evals, prompt/context methods, and fine-tuning as complementary optimization mechanisms.
+- General model optimization includes evals, prompt/context methods and fine-tuning. OpenAI self-serve fine-tuning API/dashboard ceased service 2026-12-15; historical guides explain technique, not new-job availability. [OpenAI current model optimization](https://developers.openai.com/api/docs/guides/model-optimization), [deprecations](https://developers.openai.com/api/docs/deprecations).
 
 Sources:
 
@@ -1698,7 +1700,7 @@ Seed 不保证确定性；A/B 需要随机分流而非仅按版本分组。TTFT 
 | Security | tenant isolation, access revocation, tool scope | release-blocking authorization defect |
 | Operations | p95 E2E latency, timeout, cost/success, rollback | service reliability or economics defect |
 
-**Caveat:** recall@k bounds success for answers that genuinely require retrieved evidence; it is **not a universal ceiling** on every generated answer, since other sources or prior knowledge may produce answers with no retrieved passage (potentially violating the product evidence contract). Evaluate under a declared evidence-required protocol.
+**Caveat:** mean Recall@K is not a universal bound on answer correctness. In a closed corpus where all specified evidence is required for a fully supported answer, the fraction of requests retrieving every required item upper-bounds fully evidence-supported success. Other sources or prior knowledge change the task definition. Evaluate under the declared evidence-required protocol.
 
 ```text
 golden {query, user/tenant, authorized evidence IDs,
@@ -1969,3 +1971,22 @@ cost_per_successful_task
 ### 9.26.5 招聘与薪酬信息的证据边界
 
 原图文还提到“校招快速增长”“普遍 30–50K × 16 薪”“安全方向普遍高溢价”。**这些结论没有可复现的职位样本、时间窗、职级/城市/薪酬构成或抽样方法，不能作为通用市场事实写入 Handbook。** 单个招聘广告只能证明某个职位的范围与职责，无法推断全行业分布、缺口或增长率。本文保留岗位技能结构，不固化该薪资数字；求职时应对照最新原始 JD 的城市、资历、职责与薪酬口径。
+
+## 2026-12-24 primary-source review · verified corrections and scope
+
+### §9.4 / §9.14 / §9.16 追踪与反馈
+
+LangSmith run/thread 与 OTel trace/span 不等价。OTel GenAI 规范仍随版本演进，Weaver 验证 instrumentation 结构不是生产正确性保证。成本包含所有尝试，未知反馈不能计负评。
+
+- [docs.langchain.com — use-threads](https://docs.langchain.com/langsmith/use-threads)
+- [github.com — semantic-conventions-genai](https://github.com/open-telemetry/semantic-conventions-genai)
+- [opentelemetry.io — reference](https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/)
+
+### §9.21–9.25 回归与质量
+
+固定配对重复实验而非把单次差异当因果。Harness² 性能是作者报告；候选召回只在指定必要证据协议下约束证据支持率。Performance Factory 的人工审核和上线后复验是重要边界。
+
+- [github.com — EXPERIMENTS.md](https://github.com/google-research/harness2/blob/main/docs/EXPERIMENTS.md)
+- [openai.com — reference](https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/)
+
+**Audit boundary:** 全章阅读/结构审阅与重点事实一手核对，非每项主张、所有旧引用或独立性能实验的认证。见 [全书核验记录](../verification/2026-12-24-primary-source-audit.md)。

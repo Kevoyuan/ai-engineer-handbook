@@ -308,12 +308,14 @@ GraphQueryNode.run(TrustedContext ctx, GraphLookupRequest request) {
 
 ~~~cypher
 MATCH (a:Service {tenantId: $tenantId, serviceId: $serviceId})
-MATCH (a)-[:DEPENDS_ON*1..2]->(b:Service {tenantId: $tenantId})
+MATCH p = (a)-[:DEPENDS_ON*1..2]->(b:Service {tenantId: $tenantId})
+WHERE all(n IN nodes(p) WHERE n.tenantId = $tenantId)
+  AND all(r IN relationships(p) WHERE r.tenantId = $tenantId)
 RETURN DISTINCT b.serviceId AS dependency
 LIMIT 50
 ~~~
 
-仅为 Neo4j/Cypher 查询示例：应用必须对每个节点/边和返回属性落实真实 ACL；WHERE tenantId 过滤本身并不代表完整租户授权。建议把合法查询形状限制在经过审核的模板集合，避免把任意可变长度、路径类型、返回列交给 LLM 自由拼接。
+仅为 Neo4j/Cypher 教学示例，假设所有路径节点和关系具有可信 tenantId；全路径谓词约束返回路径而不是证明遍历前授权。数据库权限、可信身份及每个节点/边和返回属性的真实 ACL 仍为主边界，缺少 scope 排除。见 [Neo4j variable-length paths](https://neo4j.com/docs/cypher-manual/current/patterns/variable-length-paths/) 与 [predicate functions](https://neo4j.com/docs/cypher-manual/current/functions/predicate/)。建议把合法查询形状限制在经过审核的模板集合，避免把任意可变长度、路径类型、返回列交给 LLM 自由拼接。
 
 ### 2.9.2 图数据库慢在哪里：先找起点，再看扩张率
 
@@ -484,3 +486,26 @@ query intent + as_of time + authorized scope
 
 - [OpenAI: Optimizing file uploads in ChatGPT Enterprise](https://help.openai.com/en/articles/10029836-optimizing-file-uploads-in-chatgpt-enterprise)
 - [OpenAI API: Retrieval](https://developers.openai.com/api/docs/guides/retrieval)
+
+## 2026-12-24 primary-source review · verified corrections and scope
+
+### §2.1–2.4 检索算法
+
+Term Query 匹配索引词项而非原始字符串；BM25、DPR、GraphRAG 和 ColBERT 需在各自语料、预算与权限条件下评估。BEIR 结果不是所有业务负载的统一排名。
+
+- [www.elastic.co — query-dsl-term-query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-term-query)
+- [arxiv.org — 2104.08663](https://arxiv.org/abs/2104.08663)
+- [arxiv.org — 2004.04906](https://arxiv.org/abs/2004.04906)
+- [arxiv.org — 2404.16130](https://arxiv.org/abs/2404.16130)
+- [arxiv.org — 2004.12832](https://arxiv.org/abs/2004.12832)
+
+### §2.7–2.11 权限、图查询、时间
+
+候选资格过滤不代表 ANN 内部遍历绝不访问其他节点；安全过滤不能被局部向量 filter 覆盖。Cypher 需检查全路径元素与数据库 ACL；业务有效时间和系统记录时间分开。
+
+- [learn.microsoft.com — vector-search-filters](https://learn.microsoft.com/azure/search/vector-search-filters)
+- [learn.microsoft.com — hybrid-search-how-to-query](https://learn.microsoft.com/azure/search/hybrid-search-how-to-query)
+- [neo4j.com — reference](https://neo4j.com/docs/cypher-manual/current/patterns/variable-length-paths/)
+- [www.ibm.com — 12.1.x?topic=tables-bitemporal](https://www.ibm.com/docs/en/db2/12.1.x?topic=tables-bitemporal)
+
+**Audit boundary:** 全章阅读/结构审阅与重点事实一手核对，非每项主张、所有旧引用或独立性能实验的认证。见 [全书核验记录](../verification/2026-12-24-primary-source-audit.md)。

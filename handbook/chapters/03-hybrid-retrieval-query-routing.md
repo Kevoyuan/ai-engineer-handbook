@@ -359,14 +359,18 @@ authorization / tenant match
 
 ## 3.11 Full conversational RAG loop
 
+授权由可信服务在检索前限定候选域，返回结果进入重排前再验证。参考 [Azure AI Search document-level access](https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview)；并非模型自行猜测权限。
+
 ```text
 User Turn
 → Conversation State Reducer
 → Topic / Correction Detection
 → Referent Resolution
 → Standalone Retrieval Query
+→ Trusted identity / Authorization + Capability Check
 → Query Router
-→ Exact / BM25 / Dense / Hybrid / Tool
+→ Authorized Exact / BM25 / Dense / Hybrid / Tool
+→ Authorization Recheck / Dedup
 → Rerank
 → Entity + Constraint Validation
 → Evidence Sufficiency
@@ -488,3 +492,24 @@ Question "What carrier rule applies to order 42?"
 
 - [Anthropic: Building effective AI agents](https://www.anthropic.com/research/building-effective-agents)
 - [OpenAI API: File search](https://developers.openai.com/api/docs/guides/tools-file-search)
+
+## 2026-12-24 primary-source review · verified corrections and scope
+
+### §3.1–3.5 融合、重排与路由
+
+RRF 的 k、重排分数含义必须经本地数据评估。未授权候选进入 rerank 是授权失败而不是排序问题。缓存按用途绑定实际查询、有效权限、版本和必要时间条件。
+
+- [cormack.uwaterloo.ca — cormacksigir09-rrf.pdf](https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf)
+- [sbert.net — usage.html](https://sbert.net/docs/cross_encoder/usage/usage.html)
+- [datatracker.ietf.org — rfc9111#section-3.5](https://datatracker.ietf.org/doc/html/rfc9111#section-3.5)
+
+### §3.7–3.14 对话与改写
+
+补齐可信授权及检索后复核，不用改写或 HyDE 虚构内容作为证据；独立评估多轮指代恢复与召回。
+
+- [learn.microsoft.com — search-document-level-access-overview](https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview)
+- [arxiv.org — 2005.11723](https://arxiv.org/abs/2005.11723)
+- [arxiv.org — 2003.13624](https://arxiv.org/abs/2003.13624)
+- [arxiv.org — 2212.10496](https://arxiv.org/abs/2212.10496)
+
+**Audit boundary:** 全章阅读/结构审阅与重点事实一手核对，非每项主张、所有旧引用或独立性能实验的认证。见 [全书核验记录](../verification/2026-12-24-primary-source-audit.md)。
