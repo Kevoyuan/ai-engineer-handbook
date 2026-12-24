@@ -7,15 +7,15 @@
   },
   {
     "slug": "02-enterprise-retrieval",
-    "sections": 6,
-    "supplements": 5,
-    "characters": 6629
+    "sections": 7,
+    "supplements": 6,
+    "characters": 7118
   },
   {
     "slug": "03-hybrid-retrieval-query-routing",
-    "sections": 9,
-    "supplements": 3,
-    "characters": 9349
+    "sections": 10,
+    "supplements": 4,
+    "characters": 9868
   },
   {
     "slug": "04-rag-reliability-selective-answering",
@@ -37,15 +37,15 @@
   },
   {
     "slug": "07-memory-context-engineering",
-    "sections": 9,
-    "supplements": 7,
-    "characters": 9893
+    "sections": 10,
+    "supplements": 8,
+    "characters": 10430
   },
   {
     "slug": "08-agent-orchestration",
-    "sections": 17,
-    "supplements": 12,
-    "characters": 29177
+    "sections": 18,
+    "supplements": 13,
+    "characters": 29741
   },
   {
     "slug": "09-reliability-evaluation-observability",

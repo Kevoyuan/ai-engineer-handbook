@@ -139,6 +139,10 @@ change
 
 A successful React build does not update `web/site` by itself. Production-facing UI changes must include a refreshed published artifact before merge.
 
+## Retrieval Lab (offline)
+
+Use the actual bilingual Atlas section index to compare exact scans, the current section-ranker, and BM25. The [retrieval lab](examples/retrieval-lab/README.md) includes a frozen 24-question development benchmark, source-linked `search` and `read` commands, and reproducible baseline evidence. Semantic/vector, Wiki and model-answer comparisons are planned, not measured here. No keys or server required.
+
 ## Maintenance
 
 The canonical operating procedure lives in **[MAINTENANCE.md](./MAINTENANCE.md)**.

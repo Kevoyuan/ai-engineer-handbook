@@ -6562,3 +6562,16 @@ class InvestigationAgent:
 **Interview answer:** “I would test the runtime as a state machine with injected dependencies and forbidden-action sentinels. I would validate the DAG before scheduling; I would enforce actual resource authorization independently of the model; and I would evaluate both final result and the observed execution path.”
 
 **Primary sources and scope:** [Python unittest](https://docs.python.org/3/library/unittest.html), [Python mock](https://docs.python.org/3/library/unittest.mock.html) support deterministic test doubles; [heapq](https://docs.python.org/3/library/heapq.html) provides an ordered heap if deterministic ready-node priority is needed. The graph algorithm and agent-policy design are general engineering synthesis. For implementation-level agent workflow semantics, verify against the particular scheduler/framework release.
+
+## 8.19 Thin Harness + Fat Skills + Strong Tools：控制与能力分离
+
+Harness 的最小职责是生命周期、权限与资源预算、可取消的执行、状态与证据记录、必要的结果验收。把领域流程和经验放到按需加载的 Skill，把操作和确定性验证放到可独立测试的 Tool。Thin 指职责边界窄，不是删除安全、状态或验证。
+
+自然语言意图和结构化计划的一致性应通过明确的目标、参数、对象、前后条件与实际结果检验；必要时模型辅助语义核验，确定性约束仍由工具执行。不要通过不断叠加语言规则强行预测所有复杂请求；无法可靠确定目标时澄清，不能把未知当成功。
+
+验证额外 Harness 的贡献，需要同模型、同任务、同工具权限下对比直接调用工具、可选 Skill 与强制执行路径；报告最终正确率、首次成功、失败原因、重试、实际 Token、端到端时间和维护成本。门禁拦截不等于任务成功；如果只增加成本而没有带来可信收益，应删减或按需启用。
+
+**Source boundary:** 以上为 Handbook 工程综合与设计建议；厂商资料用于说明已公开机制，不是本项目实测或通用性能保证。
+
+- [Anthropic: Building effective AI agents](https://www.anthropic.com/research/building-effective-agents)
+- [Anthropic: Effective context engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)

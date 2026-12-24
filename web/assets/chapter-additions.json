@@ -11,6 +11,10 @@
     {
       "path": "/assets/ch03-rerank-boundaries.html",
       "id": "rerank-boundaries"
+    },
+    {
+      "path": "/assets/ch03-agentic-retrieval-budget.html",
+      "id": "agentic-retrieval-budget"
     }
   ],
   "05-document-pdf-rag": [
@@ -86,6 +90,10 @@
     {
       "path": "/assets/ch08-subagent-boundaries.html",
       "id": "subagent-boundaries"
+    },
+    {
+      "path": "/assets/ch08-thin-harness-fat-skills.html",
+      "id": "thin-harness-fat-skills"
     }
   ],
   "09-reliability-evaluation-observability": [
@@ -175,6 +183,10 @@
     {
       "path": "/assets/ch07-memory-retention.html",
       "id": "memory-retention"
+    },
+    {
+      "path": "/assets/ch07-living-knowledge-wiki.html",
+      "id": "living-knowledge-wiki"
     }
   ],
   "10-serving-deployment-ai-platform": [
@@ -223,6 +235,10 @@
     {
       "path": "/assets/ch02-rag-temporal-validity.html",
       "id": "rag-temporal-validity"
+    },
+    {
+      "path": "/assets/ch02-retrieval-without-vectors.html",
+      "id": "retrieval-without-vectors"
     }
   ],
   "12-fde-customer-delivery": [

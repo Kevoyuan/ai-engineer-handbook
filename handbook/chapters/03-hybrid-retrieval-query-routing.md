@@ -475,3 +475,16 @@ Question "What carrier rule applies to order 42?"
 **Evaluation**: freeze query IDs and tenant rights; split exact-ID, conversational, policy-rewrite, negation and “no authorized answer” slices. Compare answer-bearing document Recall@k, changes to protected entity slots, permission leakage, rewriter hallucination and p95/cost. A rewrite that retrieves a plausible but wrong customer document is worse than no rewrite.
 
 **Source:** [HyDE original paper](https://arxiv.org/abs/2212.10496); [Azure vector filters](https://learn.microsoft.com/en-us/azure/search/vector-search-filters) for engine-specific filter order. CH02 owns index permissions and embeddings; CH07 owns conversation state and protected memory.
+
+## 3.15 按需 Agentic Retrieval：低成本召回与有界补检
+
+先判断证据形状与访问范围，再选最简单的检索路径。固定 ID 走精确索引，普通知识问答可先用关键词或混合检索。高频固定意图可用规则或小模型，开放复杂意图才交给 LLM；是否值得增加路由层取决于真实任务的准确率、成本与尾延迟。
+
+查询扩展不是每次都必需。首轮证据不足、歧义或冲突时再进行改写/别名搜索、补检或重排；保留原始问题、实体 ID、否定、时间和授权约束。设定检索轮次、候选数、时间与上下文预算；无充分证据则澄清或拒答。
+
+评估必须区分检索命中、答案正确与来源引用。固定语料、查询集和相关性标注，比较 Hit@K、MRR、真实 Recall@K（需要完整相关性标注）、P95、候选上下文量与索引成本。后续用同一个生成模型比较答案准确率、出处、实际 Token 与每成功任务成本。不得用交互模拟的路径覆盖率冒充真实检索效果。
+
+**Source boundary:** 以上为 Handbook 工程综合与设计建议；厂商资料用于说明已公开机制，不是本项目实测或通用性能保证。
+
+- [Anthropic: Building effective AI agents](https://www.anthropic.com/research/building-effective-agents)
+- [OpenAI API: File search](https://developers.openai.com/api/docs/guides/tools-file-search)

@@ -1473,3 +1473,15 @@ Handbook corrections / synthesis：
 - 未采纳“结构化存储＋向量索引即完整长期记忆”：§7.2 的 Ledger + Views + Policy 仍是写入与审计边界。
 
 本节为手册工程综合，未新增供应商特定断言，也未做外部一手核对；面试口述版与追问整理见 [archive/interview/agent-memory-layering-interview.md](../../archive/interview/agent-memory-layering-interview.md)。处理记录见 [2026-10-21](../verification/2026-10-21-inbox-agent-memory.md)。
+
+## 7.15 LLM Wiki：预先组织知识，不替代原始证据
+
+LLM Wiki 将反复发生的文档理解工作移到写入侧：从来源提炼主题、概念、关系与摘要。RAG 则在读取侧寻找当前问题相关的证据。两者互补；Wiki 不必自动生成所有页面，也不等同于知识图谱数据库。
+
+建议采用 source → inbox → 提炼候选 → canonical review → 派生 Wiki/索引。每条候选记录 source_id、版本、定位、hash 和核验状态；冲突保留两方出处，不自动合并；源更新或删除必须使受影响页面失效，再重新提炼或在读时回查。
+
+本 Handbook 已有 canonical chapters、Concept Layer 与 inbox；因此应优先做可审查的增量更新，而非另建第二本知识库。制度日期、条件、数值等高精度知识以当前适用的原件为准。评价 Wiki 命中率之外，还要测试遗漏例外、过期事实、冲突及来源回查；计入每次更新的建设成本。
+
+**Source boundary:** 以上为 Handbook 工程综合与设计建议；厂商资料用于说明已公开机制，不是本项目实测或通用性能保证。
+
+- [Anthropic: Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
