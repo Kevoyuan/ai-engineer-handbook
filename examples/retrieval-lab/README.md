@@ -44,3 +44,20 @@ python examples/retrieval-lab/retrieval.py --index /tmp/atlas-baseline-index.jso
 5. Scale with a real, authorized corpus and report query/update workload, index build and memory. This 153-section development set does not establish performance on 10,000 documents.
 
 After adding the four new chapter sections, the same fixed 24 questions were rerun on 157 indexed sections (`current-157-sections.json`). Hit@1, Hit@5 and MRR@5 remained unchanged for all three methods; this is a regression check on the development questions, not evidence that the new material improved search quality. Queries targeting new sections require separately labeled held-out evaluation.
+
+### Frozen Reader visualization (2026-12-24)
+
+The measured snapshot `current-169-sections.json` used the 169-section search
+index at commit `8eea6bc53195a727d209686fd4553d66666e2eae` and the same 24
+development questions. It is not a held-out evaluation or a live query service.
+Hit@1: literal scan 7/24, Atlas ranker 7/24, BM25 17/24.
+Hit@5: 8/24, 8/24, and 22/24. The Reader panel in CH02 uses the recorded
+per-question ranks, top-five returned anchors and character counts.
+
+`python examples/retrieval-lab/export_visual.py --check` validates the snapshot
+against the case labels and checks that the Reader's generated JSON projection
+is unchanged. After a new measured run, update the snapshot and commit identity
+deliberately, then regenerate with `python examples/retrieval-lab/export_visual.py`.
+Do not overwrite results simply because the live corpus changes; the displayed
+index hash and date identify the frozen measurement. Character counts are not
+model token costs, and hit depth is not answer correctness.

@@ -1,7 +1,7 @@
 ---
 name: AI Engineering Atlas
 description: An engineering knowledge atlas for exploring systems, learning deeply, and returning to evidence
-last_updated: "2026-11-08"
+last_updated: "2026-12-24"
 status: "active"
 colors:
   primary: "#007a35"
@@ -153,7 +153,7 @@ Reader route and deep-link semantics are stable: `#read/{chapter-slug}/{section-
 
 ## 5. Shared Figure Design System
 
-The consolidated CSS owner is **`preview/handbook-custom/src/teaching-figures.css`**, loaded *after* `handbook.css` and before `architecture.css`. Use the semantic class **`.atlas-figure-shell`** on genuine, source-authored teaching figures. The shell currently has **seven explicit CH06/08/10 instances**: CH06 `fig-6-a1` and `fig-6-b2`; CH08 static `fig-8-loop-vs-graph` and interactive `[data-architecture-explorer]`; CH10 `fig-10-r1`, `fig-10-r2`, `fig-10-t1`. Additional CH09 cost `.lab` continues to reuse the existing layout rules without a semantic migration of its calculation model.
+The consolidated CSS owner is **`preview/handbook-custom/src/teaching-figures.css`**, loaded *after* `handbook.css` and before `architecture.css`. Use the semantic class **`.atlas-figure-shell`** on genuine, source-authored teaching figures. The original shell has **seven explicit CH06/08/10 instances**: CH06 `fig-6-a1` and `fig-6-b2`; CH08 static `fig-8-loop-vs-graph` and interactive `[data-architecture-explorer]`; CH10 `fig-10-r1`, `fig-10-r2`, `fig-10-t1`. Additional CH09 cost `.lab` continues to reuse the existing layout rules without a semantic migration of its calculation model.
 
 The common shell owns only:
 - **Figure-local** `container-type:inline-size`, min-width safety and neutral token aliases for surface/ink/hairline/spacing.
@@ -165,6 +165,8 @@ The common shell owns only:
 CH08 `.lab[data-architecture-explorer]` is a decision input → interpretation → bounded loop / outer graph teaching simulator. It stacks controls and results below 54rem lab width. Its outer Graph stacks below 40rem and local loop below 32rem, retaining seven original signals, exact `loop/gated/graph` state transitions and Reset. CH09 cost teaching formula is an independently authored quantitative case whose three operands and two operators must remain in mathematical reading order on narrow screens. Keep selected state distinguishable with text, not color alone.
 
 CH08 structure-signal choices use readable ~14px labels, ~13px explanatory text and at least 44px activation height at compact widths; they must remain keyboard accessible.\n\n**Extraction threshold:** a shared Figure Shell is justified by ≥3 instances with the same reading/semantic intent. Preserve GraphCanvas's node/edge, DecisionTrace's frame control and chapter-specific simulation logic as separate APIs. Do not turn domain logic into an overly generic React component merely because boxes share a border.
+
+**Teaching visual pilot (2026-12-24).** CH10 `#concept-demo` now prioritizes an aligned two-request segment matrix with explicit eligible, compute and isolation states, four ordered lookup/execution checks and the visible outcome. The original source-authored GraphCanvas stays available under a native disclosure and retains all three scenario paths. Segment blocks are illustrative, not measured tokenizer counts. CH02 `#retrieval-benchmark-demo` is a distinct, secondary Figure Shell in the canonical `#retrieval-without-vectors` section. It projects the frozen 169-section / 24-development-question evaluation into Hit@1 / Hit@5 bars, labeled per-question marks and inspectable source anchors. The primary permission lab is unchanged; retrieval hits do not establish authorization or answer correctness. Both modules use the existing semantic theme tokens; their common presentation is owned by `src/teaching-experiments.css` while the data and calculation stay chapter-specific. Use wide plates only at these named top-level hosts and retain a fluid mobile matrix, native controls, and text status. No forced graph/card abstraction; no new branding. The reference was [Learn Inference's interactive chapter](https://learn-inference.com/chapters/prerequisites/latency-throughput); Atlas retains its own visual identity.
 
 ## 6. Educational experiments, evidence and safety
 

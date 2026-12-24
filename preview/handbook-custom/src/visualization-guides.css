@@ -17,7 +17,6 @@
 .chapter-body .v2-guide-header { max-width: 44rem; }
 .chapter-body .v2-eyebrow,
 .chapter-body .v2-diagram-label,
-.chapter-body .v2-token-name,
 .chapter-body .v2-insight > span,
 .chapter-body .v2-stage-number {
   font-family: var(--font-mono);
@@ -61,8 +60,7 @@
   color: var(--foreground);
 }
 .chapter-body .v2-scenario:hover { border-color: var(--primary); }
-.chapter-body .v2-scenario:focus-visible,
-.chapter-body .v2-token-panel:focus-visible {
+.chapter-body .v2-scenario:focus-visible {
   outline: 2px solid var(--v2-focus);
   outline-offset: 3px;
 }
@@ -74,50 +72,6 @@
 }
 .chapter-body .v2-main,
 .chapter-body .v2-trace { min-width: 0; }
-.chapter-body .v2-token-panel {
-  display: grid;
-  gap: 0.85rem;
-  padding: 1rem 0;
-  border-block: 1px solid var(--v2-line);
-  margin: 0.75rem 0 0;
-}
-.chapter-body .v2-token-request {
-  display: grid;
-  grid-template-columns: 1.5rem minmax(0, 1fr);
-  gap: 0.5rem;
-  align-items: center;
-}
-.chapter-body .v2-token-sequence { display: flex; flex-wrap: wrap; gap: 0.25rem; }
-.chapter-body .v2-token {
-  padding: 0.45rem 0.55rem;
-  background: var(--secondary);
-  border: 1px solid var(--v2-line);
-  border-radius: 0.25rem;
-  font: 0.6875rem/1.4 var(--font-mono);
-  white-space: nowrap;
-}
-.chapter-body .v2-token.reused {
-  background: var(--accent);
-  border-color: var(--primary);
-  color: var(--foreground);
-}
-.chapter-body .v2-legend {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  margin-top: 0.7rem;
-  color: var(--v2-muted);
-  font-size: 0.6875rem;
-  line-height: 1.6;
-}
-.chapter-body .v2-swatch {
-  flex: 0 0 0.875rem;
-  width: 0.875rem;
-  height: 0.875rem;
-  border: 1px solid var(--primary);
-  border-radius: 0.1875rem;
-  background: var(--accent);
-}
 .chapter-body .v2-case-input {
   margin: 0.65rem 0 0;
   padding: 0.9rem 1rem;
@@ -214,17 +168,3 @@
     scroll-behavior: auto !important;
   }
 }
-
-
-/* CH10: the cache-key graph takes priority; detailed tokens remain inspectable. */
-.chapter-body .v2-graph-details {
-  margin:.8rem 0;border:1px solid var(--border);
-  border-radius:.5rem;background:var(--card);
-}
-.chapter-body .v2-graph-details > summary {
-  cursor:pointer;min-height:44px;padding:.75rem .9rem;
-  font-weight:610;color:var(--foreground);font-size:.78rem;
-}
-.chapter-body .v2-graph-details[open] > summary {border-bottom:1px solid var(--border);}
-.chapter-body .v2-graph-details > .v2-guide-layout {margin:.7rem;}
-.chapter-body .v2-guide > .atlas-graph {margin-top:1rem;}

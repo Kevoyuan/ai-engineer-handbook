@@ -40,6 +40,11 @@ const VisualizationGuide = lazy(() =>
     default: module.VisualizationGuide,
   })),
 );
+const RetrievalBenchmarkGuide = lazy(() =>
+  import("./retrieval-benchmark").then((module) => ({
+    default: module.RetrievalBenchmarkGuide,
+  })),
+);
 const StructuralGuide = lazy(() =>
   import("./structural-guides").then((module) => ({
     default: module.StructuralGuide,
@@ -555,6 +560,13 @@ export function Reader({
                   pane={pane}
                   onReady={hasNewAtlasLab(chapter.slug) ? setDiagramReady : undefined}
                 />
+              </Suspense>
+            </DiagramBoundary>
+          )}
+          {data && !error && chapter.slug === "02-enterprise-retrieval" && (
+            <DiagramBoundary key={"retrieval-benchmark-" + en} en={en}>
+              <Suspense fallback={null}>
+                <RetrievalBenchmarkGuide en={en} pane={pane} />
               </Suspense>
             </DiagramBoundary>
           )}

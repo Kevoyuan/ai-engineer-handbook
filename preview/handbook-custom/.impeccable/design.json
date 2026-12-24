@@ -1,78 +1,103 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-01T21:22:49.580286+00:00",
-  "title": "AI Engineer Handbook Preview",
+  "generatedAt": "2026-12-24T15:16:04.008778+00:00",
+  "title": "AI Engineering Atlas",
   "extensions": {
     "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Primary",
+        "canonical": "#007a35"
+      },
+      "signal": {
+        "role": "primary",
+        "displayName": "Signal",
+        "canonical": "#00a544"
+      },
+      "signal-ink": {
+        "role": "primary",
+        "displayName": "Signal Ink",
+        "canonical": "#087a37"
+      },
       "light-background": {
         "role": "neutral",
         "displayName": "Light Background",
-        "canonical": "#f4f6f4"
+        "canonical": "#ffffff"
+      },
+      "light-page": {
+        "role": "neutral",
+        "displayName": "Light Page",
+        "canonical": "#ffffff"
+      },
+      "light-plate": {
+        "role": "neutral",
+        "displayName": "Light Plate",
+        "canonical": "#f8f8f5"
       },
       "light-foreground": {
         "role": "neutral",
         "displayName": "Light Foreground",
-        "canonical": "#25352f"
+        "canonical": "#0c0c09"
       },
       "light-card": {
         "role": "neutral",
         "displayName": "Light Card",
-        "canonical": "#fdfefd"
+        "canonical": "#f8f8f5"
       },
       "light-primary": {
         "role": "primary",
         "displayName": "Light Primary",
-        "canonical": "#285a47"
+        "canonical": "#007a35"
       },
       "light-primary-foreground": {
         "role": "primary",
         "displayName": "Light Primary Foreground",
-        "canonical": "#f7faf8"
+        "canonical": "#ffffff"
       },
       "light-secondary": {
         "role": "neutral",
         "displayName": "Light Secondary",
-        "canonical": "#e9eeea"
+        "canonical": "#f4f4f0"
       },
       "light-secondary-foreground": {
         "role": "neutral",
         "displayName": "Light Secondary Foreground",
-        "canonical": "#354c40"
+        "canonical": "#0c0c09"
       },
       "light-muted": {
         "role": "neutral",
         "displayName": "Light Muted",
-        "canonical": "#edf1ed"
+        "canonical": "#f4f4f0"
       },
       "light-muted-foreground": {
         "role": "neutral",
         "displayName": "Light Muted Foreground",
-        "canonical": "#59645c"
+        "canonical": "#6b6f63"
       },
       "light-accent": {
         "role": "neutral",
         "displayName": "Light Accent",
-        "canonical": "#e5eee7"
+        "canonical": "#edf4ee"
       },
       "light-accent-foreground": {
         "role": "neutral",
         "displayName": "Light Accent Foreground",
-        "canonical": "#285a47"
+        "canonical": "#0c0c09"
       },
       "light-border": {
         "role": "neutral",
         "displayName": "Light Border",
-        "canonical": "#dce3dd"
+        "canonical": "#deded8"
       },
       "light-input": {
         "role": "neutral",
         "displayName": "Light Input",
-        "canonical": "#f8faf8"
+        "canonical": "#f8f8f5"
       },
       "light-ring": {
         "role": "neutral",
         "displayName": "Light Ring",
-        "canonical": "#367657"
+        "canonical": "#007a35"
       },
       "light-ring-inverted": {
         "role": "neutral",
@@ -82,83 +107,133 @@
       "dark-background": {
         "role": "neutral",
         "displayName": "Dark Background",
-        "canonical": "#141517"
+        "canonical": "#171717"
+      },
+      "dark-page": {
+        "role": "neutral",
+        "displayName": "Dark Page",
+        "canonical": "#212121"
+      },
+      "dark-plate": {
+        "role": "neutral",
+        "displayName": "Dark Plate",
+        "canonical": "#1c1c1c"
       },
       "dark-foreground": {
         "role": "neutral",
         "displayName": "Dark Foreground",
-        "canonical": "#e7e7e9"
+        "canonical": "#ececec"
       },
       "dark-card": {
         "role": "neutral",
         "displayName": "Dark Card",
-        "canonical": "#1a1b1e"
+        "canonical": "#2b2b2b"
+      },
+      "dark-popover": {
+        "role": "neutral",
+        "displayName": "Dark Popover",
+        "canonical": "#303030"
+      },
+      "dark-success": {
+        "role": "neutral",
+        "displayName": "Dark Success",
+        "canonical": "#a9c5b5"
+      },
+      "dark-warning": {
+        "role": "neutral",
+        "displayName": "Dark Warning",
+        "canonical": "#d9ba86"
+      },
+      "dark-destructive": {
+        "role": "neutral",
+        "displayName": "Dark Destructive",
+        "canonical": "#e1a19b"
+      },
+      "dark-destructive-foreground": {
+        "role": "neutral",
+        "displayName": "Dark Destructive Foreground",
+        "canonical": "#291b1a"
       },
       "dark-primary": {
         "role": "primary",
         "displayName": "Dark Primary",
-        "canonical": "#a0bfaf"
+        "canonical": "#ebebeb"
       },
       "dark-primary-foreground": {
         "role": "primary",
         "displayName": "Dark Primary Foreground",
-        "canonical": "#16221c"
+        "canonical": "#1a1a1a"
       },
       "dark-secondary": {
         "role": "neutral",
         "displayName": "Dark Secondary",
-        "canonical": "#242529"
+        "canonical": "#2b2b2b"
       },
       "dark-secondary-foreground": {
         "role": "neutral",
         "displayName": "Dark Secondary Foreground",
-        "canonical": "#dedee2"
+        "canonical": "#e9e9e9"
       },
       "dark-muted": {
         "role": "neutral",
         "displayName": "Dark Muted",
-        "canonical": "#202125"
+        "canonical": "#262626"
       },
       "dark-muted-foreground": {
         "role": "neutral",
         "displayName": "Dark Muted Foreground",
-        "canonical": "#a5a6ad"
+        "canonical": "#a9a9a9"
       },
       "dark-accent": {
         "role": "neutral",
         "displayName": "Dark Accent",
-        "canonical": "#292b2e"
+        "canonical": "#333333"
       },
       "dark-accent-foreground": {
         "role": "neutral",
         "displayName": "Dark Accent Foreground",
-        "canonical": "#a0bfaf"
+        "canonical": "#e2e2e2"
       },
       "dark-border": {
         "role": "neutral",
         "displayName": "Dark Border",
-        "canonical": "#35363b"
+        "canonical": "#3a3a3a"
       },
       "dark-input": {
         "role": "neutral",
         "displayName": "Dark Input",
-        "canonical": "#1d1e21"
+        "canonical": "#1c1c1c"
       },
       "dark-ring": {
         "role": "neutral",
         "displayName": "Dark Ring",
-        "canonical": "#a0bfaf"
+        "canonical": "#ebebeb"
       },
       "dark-ring-inverted": {
         "role": "neutral",
         "displayName": "Dark Ring Inverted",
-        "canonical": "#7ba78e"
+        "canonical": "#8a8a8a"
+      },
+      "dark-signal": {
+        "role": "primary",
+        "displayName": "Dark Signal",
+        "canonical": "#3ddc84"
+      },
+      "dark-signal-ink": {
+        "role": "primary",
+        "displayName": "Dark Signal Ink",
+        "canonical": "#5de29c"
       }
     },
     "shadows": [
       {
+        "name": "light-dialog",
+        "value": "0 24px 72px #152e3430",
+        "purpose": "Search dialog elevation"
+      },
+      {
         "name": "dark-dialog",
-        "value": "0 24px 72px rgb(10 10 12 / 48%)",
+        "value": "0 1.5rem 4.5rem rgb(0 0 0 / 50%)",
         "purpose": "Search dialog elevation"
       }
     ]
@@ -218,25 +293,28 @@
     }
   ],
   "narrative": {
-    "northStar": "Knowledge manual",
-    "overview": "Neutral reading surfaces with restrained green interaction accents.",
+    "northStar": "Engineering workbench × technical manual × system topology",
+    "overview": "Editorial reading clarity with a restrained knowledge spine, neutral surfaces and green only for meaningful interaction and state. Teaching surfaces reveal mechanism and evidence, not decorative metrics.",
     "keyCharacteristics": [
-      "Charcoal dark surfaces",
-      "Readable gray-white prose",
-      "Sparse green accents"
+      "38rem prose measure",
+      "Neutral light and graphite / ink / forest dark surfaces",
+      "One semantic Figure Shell; topology follows the lesson"
     ],
     "rules": [
       {
-        "name": "Dark color roles",
-        "body": "Keep reading surfaces and noninteractive headings neutral; reserve green for identity, selection, links and focus.",
-        "section": "Colors"
+        "name": "State is textual",
+        "body": "Green means meaningful state; labels and geometry carry meaning independently of color. Distinguish a measured fixture from an illustrative model.",
+        "section": "Components"
       }
     ],
     "dos": [
-      "Use semantic runtime tokens"
+      "Use semantic runtime tokens and chapter-specific visual forms",
+      "Keep native focus, source references and original scenario paths"
     ],
     "donts": [
-      "Tint the whole dark interface green"
+      "Tint the whole interface green",
+      "Turn all explanations into generic card grids",
+      "Invent measured scores or treat retrieval hits as answer accuracy"
     ]
   }
 }

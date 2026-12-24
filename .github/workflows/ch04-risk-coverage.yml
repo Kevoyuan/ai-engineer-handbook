@@ -11,6 +11,11 @@ on:
       - "preview/handbook-custom/src/main.tsx"
       - "preview/handbook-custom/src/handbook.css"
       - "preview/handbook-custom/src/teaching-figures.css"
+      - "preview/handbook-custom/src/teaching-experiments.css"
+      - "preview/handbook-custom/src/visualization-guides.*"
+      - "preview/handbook-custom/src/retrieval-benchmark*"
+      - "preview/handbook-custom/evidence/teaching-experiments-browser.cjs"
+      - "examples/retrieval-lab/**"
       - "docs/design-history/**"
       - "preview/handbook-custom/src/reliability-lab.*"
       - "preview/handbook-custom/src/query-route-lab.tsx"
@@ -63,8 +68,16 @@ jobs:
           npm ci --prefix preview/handbook-custom
       - name: Regenerate semantic reader content
         run: npm run sync-content --prefix preview/handbook-custom
+      - name: Verify measured retrieval fixture
+        run: |
+          python examples/retrieval-lab/export_visual.py --check
+          python -m unittest discover -s examples/retrieval-lab -v
       - name: Typecheck and build
-        run: npm run build --prefix preview/handbook-custom
+        run: |
+          npm run test:atlas --prefix preview/handbook-custom
+          npm run test:visualizations --prefix preview/handbook-custom
+          npm run test:structures --prefix preview/handbook-custom
+          npm run build --prefix preview/handbook-custom
       - name: Generate production static site for review
         run: npm run publish:web --prefix preview/handbook-custom
       - name: Install Chinese glyph support for visual review
@@ -116,6 +129,16 @@ jobs:
           TEACHING_VISUAL_DIR="$PWD/evidence/teaching-figure-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/teaching-figure-layout-browser.cjs
           ARCH_LEDGER_VISUAL_DIR="$PWD/evidence/architecture-ledger-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/architecture-ledger-browser.cjs
           FIGURE_SHELL_VISUAL_DIR="$PWD/evidence/figure-shell-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/figure-shell-browser.cjs
+          EXPERIMENT_VISUAL_DIR="$PWD/evidence/teaching-experiments-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/teaching-experiments-browser.cjs
+          HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/visualization-v2/smoke.cjs
+      - name: Save teaching experiment screenshots and measurements
+        if: ${{ always() && (steps.browser-review.outcome == 'success' || steps.browser-review.outcome == 'failure') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: atlas-teaching-experiments-review
+          path: preview/handbook-custom/evidence/teaching-experiments-review/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Save shared Figure Shell screenshots
         if: ${{ always() && (steps.browser-review.outcome == 'success' || steps.browser-review.outcome == 'failure') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

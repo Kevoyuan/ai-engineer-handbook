@@ -1,0 +1,303 @@
+/* Teaching experiments: one restrained Figure Shell, two distinct evidence grammars.
+   The chapter owns the mechanism and measured fixture; this file owns presentation. */
+.chapter-body .canonical-content .atlas-experiment-slot {
+  margin-block: 1.5rem 2rem;
+  min-inline-size: 0;
+}
+.chapter-body .canonical-content .atlas-experiment {
+  --experiment-reused: color-mix(in srgb, var(--signal-ink) 9%, var(--page));
+  --experiment-isolated: color-mix(in srgb, var(--warning) 12%, var(--page));
+  background: var(--figure-background, var(--plate));
+  border: 1px solid var(--figure-hairline, var(--hairline));
+  border-radius: .75rem;
+  padding: clamp(.875rem, 2.4cqw, 1.5rem);
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  line-height: 1.55;
+  min-inline-size: 0;
+}
+.chapter-body .canonical-content .atlas-experiment .atlas-experiment-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .35rem .75rem;
+  max-width: none;
+  padding-bottom: .95rem;
+  border-bottom: 1px solid var(--hairline);
+  margin: 0;
+}
+.chapter-body .canonical-content .atlas-experiment .atlas-experiment-head h3 {
+  margin: 0;
+}
+.chapter-body .canonical-content .atlas-experiment .atlas-experiment-head p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.chapter-body .canonical-content .atlas-experiment-tag {
+  font: .6875rem/1.5 var(--font-mono);
+  border: 1px solid var(--hairline);
+  border-radius: .25rem;
+  color: var(--muted-foreground);
+  max-width: 13rem;
+  padding: .2rem .45rem;
+  overflow-wrap: anywhere;
+}
+.chapter-body .canonical-content .atlas-experiment-controls,
+.chapter-body .canonical-content .atlas-prefix-guide .v2-scenarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: .95rem 0;
+}
+.chapter-body .canonical-content .atlas-experiment :is(button, select, summary) {
+  min-height: 44px;
+}
+.chapter-body .canonical-content .atlas-experiment :is(button, select, summary, a):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.chapter-body .canonical-content .atlas-experiment :is(.atlas-experiment-controls button, .v2-scenario, select, .atlas-benchmark-grid button) {
+  appearance: none;
+  padding: .5rem .75rem;
+  border: 1px solid var(--hairline);
+  border-radius: .4rem;
+  background: var(--page);
+  color: var(--foreground);
+  font: 550 .8125rem/1.4 var(--font-sans);
+  cursor: pointer;
+  min-width: 0;
+  width: auto;
+}
+.chapter-body .canonical-content .atlas-experiment select { appearance: auto; }
+.chapter-body .canonical-content .atlas-experiment :is(button, select):hover {
+  border-color: var(--signal-ink);
+}
+.chapter-body .canonical-content .atlas-experiment button[aria-pressed="true"] {
+  border-color: var(--signal-ink);
+  background: var(--experiment-reused);
+  font-weight: 650;
+}
+.chapter-body .canonical-content .atlas-experiment :is(.atlas-experiment-note, .atlas-experiment-caption) {
+  color: var(--muted-foreground);
+  font: .8125rem/1.65 var(--font-sans);
+  margin: .75rem 0 0;
+}
+.chapter-body .canonical-content .atlas-experiment .atlas-experiment-caption {
+  border-top: 1px solid var(--hairline);
+  margin-top: 1rem;
+  padding-top: .75rem;
+}
+.chapter-body .canonical-content .atlas-experiment .atlas-experiment-caption a,
+.chapter-body .canonical-content .atlas-experiment .atlas-benchmark-sources a {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+  color: var(--signal-ink);
+}
+.chapter-body .canonical-content .atlas-experiment-disclosure {
+  border: 1px solid var(--hairline);
+  border-radius: .4rem;
+  background: var(--page);
+  margin-block: .9rem 0;
+  min-width: 0;
+}
+.chapter-body .canonical-content .atlas-experiment-disclosure > summary {
+  cursor: pointer;
+  padding: .65rem .8rem;
+  font: 600 .8125rem/1.55 var(--font-sans);
+  color: var(--foreground);
+}
+.chapter-body .canonical-content .atlas-experiment-disclosure[open] > summary {
+  border-bottom: 1px solid var(--hairline);
+}
+.chapter-body .canonical-content .atlas-experiment-disclosure > .atlas-graph {
+  width: auto;
+  max-inline-size: 100%;
+  margin: .65rem;
+}
+/* CH10: common segments align spatially; text labels carry all state meaning. */
+.chapter-body .canonical-content .atlas-prefix-matrix {
+  table-layout: fixed;
+  border-spacing: 0;
+  border-collapse: separate;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--hairline);
+  border-radius: .5rem;
+  overflow: hidden;
+  background: var(--page);
+  font-family: var(--font-sans);
+}
+.chapter-body .canonical-content .atlas-prefix-matrix :is(th,td) {
+  text-align: center;
+  font-size: .8125rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border: 0;
+  border-right: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  padding: .7rem .3rem;
+}
+.chapter-body .canonical-content .atlas-prefix-matrix th {
+  color: var(--muted-foreground);
+  font: .6875rem/1.5 var(--font-mono);
+  background: var(--page);
+}
+.chapter-body .canonical-content .atlas-prefix-matrix th:first-child { width: 2.25rem; }
+.chapter-body .canonical-content .atlas-prefix-matrix tr > :last-child { border-right: 0; }
+.chapter-body .canonical-content .atlas-prefix-matrix tbody tr:last-child > * { border-bottom: 0; }
+.chapter-body .canonical-content .atlas-prefix-matrix td strong {
+  font-weight: 600;
+  display: block;
+  line-height: 1.45;
+}
+.chapter-body .canonical-content .atlas-prefix-matrix td small {
+  display: block;
+  font: .6875rem/1.45 var(--font-sans);
+  color: var(--muted-foreground);
+  margin-top: .3rem;
+}
+.chapter-body .canonical-content .atlas-prefix-matrix td[data-state="reusable"] {
+  background: var(--experiment-reused);
+}
+.chapter-body .canonical-content .atlas-prefix-matrix td[data-state="reusable"] :is(strong,small) {color: var(--signal-ink);}
+.chapter-body .canonical-content .atlas-prefix-matrix td[data-state="isolated"] {
+  background: var(--experiment-isolated);
+}
+.chapter-body .canonical-content .atlas-prefix-matrix td[data-state="isolated"] small {color: var(--foreground);}
+.chapter-body .canonical-content .atlas-prefix-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+  color: var(--muted-foreground);
+  font-size: .75rem;
+  margin: .65rem 0 1rem;
+}
+.chapter-body .canonical-content .atlas-prefix-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+.chapter-body .canonical-content .atlas-prefix-legend span::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 2px;
+  border: 1px solid var(--hairline);
+  background: var(--page);
+}
+.chapter-body .canonical-content .atlas-prefix-legend [data-state="reusable"]::before {background: var(--experiment-reused);border-color: var(--signal-ink);}
+.chapter-body .canonical-content .atlas-prefix-legend [data-state="isolated"]::before {background: var(--experiment-isolated);border-color: var(--warning);}
+.chapter-body .canonical-content .atlas-prefix-stages {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-block: 1px solid var(--hairline);
+}
+.chapter-body .canonical-content .atlas-prefix-stages li {
+  min-width: 0;
+  margin: 0;
+  padding: .8rem .75rem .8rem 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  overflow-wrap: anywhere;
+}
+.chapter-body .canonical-content .atlas-prefix-stages li + li {
+  border-left: 1px solid var(--hairline);
+  padding-left: .75rem;
+}
+.chapter-body .canonical-content .atlas-prefix-stages li > small {font: .6875rem/1.5 var(--font-mono); color: var(--muted-foreground);}
+.chapter-body .canonical-content .atlas-prefix-stages li > strong {font-size: .875rem; line-height: 1.45;}
+.chapter-body .canonical-content .atlas-prefix-stages li > span {color: var(--muted-foreground);font-size: .75rem;line-height: 1.58;}
+.chapter-body .canonical-content .atlas-prefix-stages li[data-state="pass"] > strong {color: var(--signal-ink);}
+.chapter-body .canonical-content .atlas-prefix-stages li[data-state="stop"] > strong {text-decoration: underline; text-decoration-color: var(--warning);text-underline-offset: .2em;}
+.chapter-body .canonical-content .atlas-prefix-outcome {padding-top: 1.1rem;}
+.chapter-body .canonical-content .atlas-prefix-outcome strong {display:block;font: 650 1.125rem/1.5 var(--font-sans);color:var(--foreground);}
+.chapter-body .canonical-content .atlas-prefix-outcome p {margin: .35rem 0 0;color:var(--muted-foreground);font-size:.875rem;}
+/* CH02: data-driven marks and question-level drilldown. The source remains a
+   frozen measured benchmark; no synthetic score, request execution or fetch. */
+.chapter-body .canonical-content .atlas-benchmark-bars {
+  border-block: 1px solid var(--hairline);
+  padding: .5rem 0;
+}
+.chapter-body .canonical-content .atlas-benchmark-row {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 8rem) minmax(0,1fr) 3.25rem;
+  gap: .65rem;
+  align-items: center;
+  min-height: 44px;
+  font: 600 .875rem/1.5 var(--font-sans);
+}
+.chapter-body .canonical-content .atlas-benchmark-track {
+  height: 1rem;
+  background: var(--page);
+  border: 1px solid var(--hairline);
+  border-radius: .2rem;
+}
+.chapter-body .canonical-content .atlas-benchmark-fill {
+  display: block;
+  height: 100%;
+  border-radius: .12rem;
+  background: var(--muted-foreground);
+}
+.chapter-body .canonical-content .atlas-benchmark-row[data-selected="true"] .atlas-benchmark-fill {background: var(--signal-ink);}
+.chapter-body .canonical-content .atlas-benchmark-count {text-align: right;font: .8125rem/1.5 var(--font-mono);font-variant-numeric: tabular-nums;}
+.chapter-body .canonical-content .atlas-benchmark-axis {display: flex;justify-content: space-between;margin-inline: 8.65rem 3.9rem;font: .6875rem/1.5 var(--font-mono);color: var(--muted-foreground);}
+.chapter-body .canonical-content .atlas-benchmark-inspector {display: flex;flex-wrap: wrap;align-items: center;justify-content: space-between;gap: .5rem;margin: 1rem 0 .65rem;}
+.chapter-body .canonical-content .atlas-benchmark-inspector label {font: 600 .875rem/1.5 var(--font-sans);}
+.chapter-body .canonical-content .atlas-benchmark-grid {display: grid;grid-template-columns: repeat(8,minmax(0,1fr));gap: .35rem;margin: .65rem 0 1rem;}
+.chapter-body .canonical-content .atlas-experiment .atlas-benchmark-grid button {display: flex; flex-direction: column;justify-content:center;align-items:center;gap:.12rem;padding:.25rem .1rem;font: .6875rem/1.35 var(--font-mono);}
+.chapter-body .canonical-content .atlas-experiment .atlas-benchmark-grid button > small {font: .6875rem/1.25 var(--font-sans);white-space: nowrap;}
+.chapter-body .canonical-content .atlas-experiment .atlas-benchmark-grid button[data-hit="true"] {background: var(--experiment-reused);color: var(--signal-ink);border-color: var(--signal-ink);}
+.chapter-body .canonical-content .atlas-experiment .atlas-benchmark-grid button[aria-pressed="true"] {box-shadow: inset 0 0 0 1px var(--foreground);text-decoration: underline;text-underline-offset:.14rem;}
+.chapter-body .canonical-content .atlas-benchmark-detail {border-top: 1px solid var(--hairline);padding-top: .8rem;min-height: 7rem;overflow-wrap: anywhere;}
+.chapter-body .canonical-content .atlas-benchmark-detail .atlas-benchmark-detail-id {font: .6875rem/1.5 var(--font-mono);color: var(--muted-foreground);margin: 0 0 .3rem;}
+.chapter-body .canonical-content .atlas-benchmark-detail > strong {font:600 .9375rem/1.55 var(--font-sans);}
+.chapter-body .canonical-content .atlas-benchmark-detail > p:not(.atlas-benchmark-detail-id) {margin: .35rem 0 0;font: .8125rem/1.65 var(--font-sans);}
+.chapter-body .canonical-content .atlas-benchmark-sources {font: .8125rem/1.6 var(--font-sans);padding: .75rem .8rem;overflow-wrap: anywhere;}
+.chapter-body .canonical-content .atlas-benchmark-sources :is(ol,ul) {padding-inline-start: 1.2rem;}
+.chapter-body .canonical-content .atlas-benchmark-sources p {margin: .6rem 0;}
+.chapter-body .canonical-content .atlas-benchmark-known {color: var(--signal-ink);}
+.chapter-body .canonical-content .atlas-benchmark-hash {font-family: var(--font-mono);white-space: normal;}
+@container (max-width: 37rem) {
+  .chapter-body .canonical-content .atlas-experiment .atlas-experiment-head {grid-template-columns: minmax(0, 1fr);}
+  .chapter-body .canonical-content .atlas-experiment-tag {justify-self: start;}
+  .chapter-body .canonical-content .atlas-prefix-stages {grid-template-columns: repeat(2, minmax(0,1fr));}
+  .chapter-body .canonical-content .atlas-prefix-stages li:nth-child(3) {padding-left:0;border-left:0;}
+  .chapter-body .canonical-content .atlas-prefix-stages li:nth-child(n+3) {border-top:1px solid var(--hairline);}
+  .chapter-body .canonical-content .atlas-benchmark-grid {grid-template-columns: repeat(6,minmax(0,1fr));}
+  .chapter-body .canonical-content .atlas-benchmark-row {grid-template-columns: 4.9rem minmax(0,1fr) 2.65rem;gap:.45rem;font-size:.75rem;}
+  .chapter-body .canonical-content .atlas-benchmark-axis {margin-inline:5.35rem 3.1rem;}
+}
+@container (min-width: 54rem) {
+  .chapter-body .canonical-content .atlas-benchmark-grid {grid-template-columns: repeat(12,minmax(0,1fr));}
+}
+@container (max-width: 18.5rem) {
+  .chapter-body .canonical-content .atlas-benchmark-grid {grid-template-columns: repeat(4,minmax(0,1fr));}
+}
+@container (max-width: 25rem) {
+  .chapter-body .canonical-content .atlas-prefix-matrix th:first-child {width: 1.6rem;}
+  .chapter-body .canonical-content .atlas-prefix-matrix td {font-size:.6875rem; padding:.6rem .1rem;}
+  .chapter-body .canonical-content .atlas-prefix-matrix td small {font-size:.6875rem;}
+  .chapter-body .canonical-content .atlas-prefix-guide .v2-scenarios button {flex: 1 1 auto;padding-inline: .5rem;}
+}
+@media (forced-colors: active) {
+  .chapter-body .canonical-content .atlas-benchmark-fill {background: Highlight;forced-color-adjust: none;}
+  .chapter-body .canonical-content .atlas-experiment button[aria-pressed="true"] {outline: 2px solid Highlight;}
+}
+
+/* Both hosts are attached only at the two named canonical chapter anchors.
+   The nested authorization and architecture diagrams keep their own widths. */
+@container (min-width: 60rem) {
+  .chapter-body .canonical-content .v2-guide-slot:has(> .atlas-prefix-guide),
+  .chapter-body .canonical-content #retrieval-without-vectors > .atlas-retrieval-benchmark-slot {
+    width: calc(100cqw - 2rem);
+    max-width: none;
+    margin-inline: calc((var(--measure) - (100cqw - 2rem)) / 2);
+  }
+}
