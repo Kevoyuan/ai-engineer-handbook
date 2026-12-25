@@ -496,6 +496,64 @@ Application (Atlas synthesis, not a proven recursive self-improvement system): r
 一手来源 / Primary sources: [TraceDance paper v1](https://arxiv.org/html/2609.33295v1)（§3–5、Appendix C/D/F）；[作者代码仓库](https://github.com/ZhishanQ/TraceDance)；[项目方法与图表](https://zhishanq.github.io/TraceDance/)。
 
 
+### 9.10.2 从 Agent Skills 到强化学习环境 · Skill2Env
+
+Skill2Env（Xu 等，NVIDIA，2026-12-19，arXiv v1）把可复用的专家方法作为可执行训练任务的来源，而不仅是推理时注入的提示词。它与 TraceDance 互补：Skill 定义应该怎样工作，Trace 揭示真实失败。
+
+Skill2Env (Xu et al., NVIDIA, 2026-12-19, arXiv v1) treats reusable expert instructions as a source of executable training tasks, not merely prompts injected at inference time. This complements TraceDance: a skill defines desired work; a trace reveals actual failure.
+
+~~~text
+Skill bundle → Workflow decomposition → Task diversification → Environment + verifier + rubric → Host acceptance
+~~~
+
+- **拆解 Skill / Decompose Skills**：筛选许可适当、可复现的工作流；规划者从技能包中识别可独立验证的任务。
+  Filter licensed, reproducible workflows; a planner finds independently testable tasks in each bundle.
+- **任务多样化 / Diversify tasks**：采样适配的任务形态、难度与用户画像；尽量固定真实素材版本。
+  Sample suitable task forms, difficulty and requester profiles; pin real assets where possible.
+- **构建环境 / Build environment**：建立可重置初始状态、任务指令、测试和 Rubric，再写参考解。
+  Create a resettable initial state, instruction, tests and rubric before the reference solution.
+- **Host 验收 / Host acceptance**：静态隔离检查；参考解每项满分，空操作每项零分。
+  Static isolation checks; the reference earns every metric, a no-op earns zero on every metric.
+
+**任务契约 / Task contract**
+
+Harbor 任务分离 instruction.md、environment/Dockerfile、tests/test.sh、tests/rubric.md 与 solution/solve.sh。构建阶段可获取公开素材，解题阶段离线运行本地夹具。Oracle 与空操作校验可过滤失效或过于简单的任务，但不能证明验证器覆盖所有合法解、杜绝奖励投机。
+
+A Harbor task separates instruction.md, environment/Dockerfile, tests/test.sh, tests/rubric.md and solution/solve.sh. Authoring may retrieve public assets; solving runs offline with local fixtures. Oracle and no-op checks reject broken or trivial tasks, but do not prove the verifier covers every valid solution or prevents reward gaming.
+
+**奖励设计 / Reward design**
+
+程序结果检查生成 rV ∈ [0,1]。论文的 DPPO Rubric 实验中，Judge 分数 s ∈ [−5,5]，在 rV 上加 0.2 × s/5（有限幅度调整，不是安全门禁）。结果正确性与过程质量应分别观测；权限和安全必须独立强制执行。
+
+Programmatic outcome checks produce rV ∈ [0,1]. In the paper's DPPO rubric experiment, a judge score s ∈ [−5,5] adds 0.2 × s/5 to rV (a bounded adjustment, not a safety gate). Keep outcome correctness and process quality separately observable; enforce permission and safety outside training rewards.
+
+**范围与可复现性 / Scope and reproducibility**
+
+论文：约3,400个 Skills 派生7,971道题；训练用2,400道子集，S2EBench 含79道人审留出题。作者报告生成 API 成本超过9万美元。公开 Harbor v1.0.1 为7,496题；论文 §3.3 说明初始发布数据采用 Kimi-K3-max 生成，而论文语料使用 GPT-5.6 Sol。不能把公开集当成训练原集，也不能假设生成成本低。
+
+Paper: 7,971 tasks derived from about 3,400 Skills; the training subset contains 2,400 tasks and S2EBench has 79 human-reviewed held-out tasks. The authors report over $90k in generation API usage. The public Harbor release v1.0.1 contains 7,496 tasks; paper §3.3 says the initial release was generated with Kimi-K3-max rather than the paper corpus's GPT-5.6 Sol. Do not equate release and training corpus or assume cheap generation.
+
+**如何解读实验 / What the results mean**
+
+Qwen3.8-27B、原生 Pi、Harbor 0.22.0、每题5次试验；下表为作者报告的 pass@1，并非 Atlas 复现。FlashREINFORCE 用150次更新，DPPO 用300次，前者批量更大。Rubric DPPO 在结果型基准上落后于仅结果奖励的 DPPO；目标不同、固定权重未调优、Judge 可见信息有限，不能据此否定 Rubric。在200道抽样 Skill2Env 题上，相较基座，Judge 更偏好 outcome-only DPPO 的比例为54.5%、Rubric DPPO 为73.0%；这是行为偏好，不是正确性或安全性的独立证明。
+
+Qwen3.8-27B, native Pi, Harbor 0.22.0, five trials per task; authors' pass@1 values below, not an Atlas reproduction. FlashREINFORCE used 150 updates versus 300 DPPO updates with a larger batch. Rubric DPPO trails outcome-only DPPO on these outcome benchmarks; different objectives, an untuned fixed weight and judge visibility limit the interpretation. On 200 sampled Skill2Env tasks, judge preference over base was 54.5% for outcome-only DPPO and 73.0% for rubric DPPO; this is behavioral preference, not independent proof of correctness or safety.
+
+| Model / 方案 | Terminal-Bench 2.1 pass@1 | S2EBench pass@1 |
+| --- | ---: | ---: |
+| Base / 基座 | 49.4% | 33.4% |
+| Outcome RL · DPPO / 结果 RL · DPPO | 54.1% | 37.7% |
+| Outcome + Rubric · DPPO / 结果 + Rubric · DPPO | 50.1% | 34.7% |
+| Outcome RL · FlashREINFORCE / 结果 RL · FlashREINFORCE | 58.4% | 40.5% |
+
+**工程落地 · Handbook 综合 / Engineering application · Atlas synthesis**
+
+从少量普通、授权任务的留出集起步，例如脱敏销售指标 Skill：固定数据表、已知汇总值、不可篡改的测试、引用证据 Rubric。用同一模型在新环境对照有无 Skill，记录成本和失败，再用 TraceDance 式决策点评测归因。只有工具、Skill、Harness 改进仍有反复失败时才考虑 RL；可执行评测不以训练为前提。
+
+Start with a small held-out set of ordinary, authorized work: e.g., an anonymized sales-metrics skill with a seeded table, known totals, immutable checks, and rubric for evidence citations. Compare the same model with/without the skill on fresh states, log cost and failures, and use TraceDance-style decision-point tests for diagnosis. Only consider RL if existing tools, skill and harness improvements leave recurring gaps; training is optional, not a prerequisite for executable evaluation.
+
+一手来源 / Primary sources: [Paper v1 §3–5, Tables 1–2](https://arxiv.org/html/2612.31936v1) · [NVlabs implementation](https://github.com/NVlabs/Skill2Env) · [Harbor release](https://hub.harborframework.com/datasets/skill2env/skill2env)。
+
 ## 9.11 Layered RAG Evaluation
 
 | Layer | 问题 | 指标 | 常见失败 | 修复 |

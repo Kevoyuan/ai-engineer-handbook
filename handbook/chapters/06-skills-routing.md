@@ -515,6 +515,10 @@ latency / cost
 
 > **Capability selection quality and capability execution quality must be measured separately.**
 
+Skill 还可作为可执行评测或 RL 环境的规格来源，见 CH09 §9.10.2 Skill2Env。发现或加载 Skill 不等于用其派生任务训练模型权重。
+
+A Skill can also serve as a specification for executable tests or RL environments; see Skill2Env in CH09 §9.10.2. Discovering or loading a Skill is not the same as training model weights on tasks derived from it.
+
 ### 6.5.9 Source boundary
 
 本节补充材料来自用户提供的视频总结《MCP 与 Skill 的使用场景》，以及《AI Native 研发范式实践手册》3.1.3 对 MCP、Skill、CLI 与工具评测的讨论。
