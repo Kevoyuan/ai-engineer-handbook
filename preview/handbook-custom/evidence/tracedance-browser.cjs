@@ -27,6 +27,16 @@ fs.mkdirSync(dir,{recursive:true});
       assert.equal(await block.count(),1);
       assert.equal(await block.locator('.bfs-flow-container .bfs-card').count(),4);
       assert.deepEqual(await block.locator('tbody td').allTextContents(),['67.9%','33.5%','28.9%','8.1%']);
+      const measuredRates=await block.locator('.atlas-eval-rate').evaluateAll(rows=>rows.map(row=>{
+        const track=row.querySelector('.atlas-eval-rate-track');
+        const fill=track.firstElementChild;
+        return {fraction:fill.getBoundingClientRect().width/track.clientWidth, expected:parseFloat(row.innerText)/100, hidden:track.getAttribute('aria-hidden')};
+      }));
+      assert.equal(measuredRates.length,4);
+      for(const row of measuredRates){assert.equal(row.hidden,'true');assert.ok(Math.abs(row.fraction-row.expected)<.01,JSON.stringify(row));}
+      const connectorCount=await block.locator('.atlas-eval-pipeline > div').evaluateAll(nodes=>nodes.filter(n=>getComputedStyle(n,'::after').content==='""').length);
+      assert.equal(connectorCount,3);
+
       const copy=await block.innerText();
       for(const value of ['252,557','4,125','4,065','26.7%','26.8%','95.3%','0.40','552'])assert.ok(copy.includes(value),value);
       assert.ok(copy.includes(en?'Trace-to-benchmark':'从生产 Trace 到决策点评测'));

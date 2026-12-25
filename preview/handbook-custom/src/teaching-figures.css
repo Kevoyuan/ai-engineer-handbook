@@ -492,3 +492,228 @@
     --figure-summary: CanvasText;
   }
 }
+
+/* CH09 evaluation reference: a quiet editorial plate, an ordered trace
+   pipeline and a true 0–100% quantitative scale. No new score or state. */
+.chapter-body .canonical-content .atlas-eval-reference {
+  container-type: inline-size;
+  background: var(--page);
+  padding: clamp(1rem, 2.4cqw, 1.5rem);
+}
+.chapter-body .canonical-content .atlas-eval-reference .bfs-head {
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+}
+.chapter-body .canonical-content .atlas-eval-reference .bfs-title {
+  color: var(--foreground);
+  font: 650 clamp(1.125rem, 2.4cqw, 1.5rem)/1.4 var(--font-sans);
+  margin: 0 0 .45rem;
+  text-wrap: balance;
+}
+.chapter-body .canonical-content .atlas-eval-reference .bfs-subtitle {
+  font: .9375rem/1.7 var(--font-sans);
+  max-width: 70ch;
+}
+.chapter-body .canonical-content .atlas-eval-reference > p,
+.chapter-body .canonical-content .atlas-eval-reference > .co {
+  max-width: 76ch;
+}
+.chapter-body .canonical-content .atlas-eval-reference > h4 {
+  margin: 1.75rem 0 .5rem;
+  font: 650 1.0625rem/1.5 var(--font-sans);
+}
+.chapter-body .canonical-content .atlas-eval-reference > p {
+  margin-bottom: .65rem;
+  line-height: 1.75;
+}
+.chapter-body .canonical-content .atlas-eval-reference .tsc,
+.chapter-body .canonical-content .atlas-eval-reference .tsc > .tw {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+}
+.chapter-body .canonical-content .atlas-eval-reference .tsc table {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+}
+.chapter-body .canonical-content .atlas-eval-reference .tsc table :is(th,td) {
+  font-size: .875rem;
+  line-height: 1.65;
+  text-align: left;
+}
+.chapter-body .canonical-content .atlas-eval-reference .tsc table thead th {
+  font-weight: 650;
+  color: var(--muted-foreground);
+  background: var(--plate);
+  border-block: 1px solid var(--hairline);
+}
+.chapter-body .canonical-content .atlas-eval-reference .tsc table tbody th {
+  background: transparent;
+  font-weight: 650;
+}
+.chapter-body .canonical-content .atlas-eval-reference .tsc table tbody tr > * {
+  border-bottom: 1px solid var(--hairline);
+}
+.chapter-body .canonical-content .atlas-eval-matrix table tbody td {
+  color: var(--foreground);
+}
+.chapter-body .canonical-content .atlas-eval-matrix table tbody th {
+  color: var(--foreground);
+}
+.chapter-body .canonical-content .atlas-eval-reference .atlas-eval-pipeline {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 1.5rem;
+  padding: .25rem 0;
+  margin: 0 0 1.25rem;
+}
+.chapter-body .canonical-content .atlas-eval-pipeline > div {
+  position: relative;
+  min-width: 0;
+}
+.chapter-body .canonical-content .atlas-eval-pipeline .bfs-card {
+  background: var(--plate);
+  border: 1px solid var(--hairline);
+  border-radius: .5rem;
+  padding: .875rem;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: .45rem;
+}
+.chapter-body .canonical-content .atlas-eval-pipeline .bfs-strip {
+  display: none;
+}
+.chapter-body .canonical-content .atlas-eval-pipeline .bfs-stage-pill {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: 600 .75rem/1.5 var(--font-mono);
+}
+.chapter-body .canonical-content .atlas-eval-pipeline .bfs-card-title {
+  font: 650 .9375rem/1.5 var(--font-sans);
+  margin: 0;
+}
+.chapter-body .canonical-content .atlas-eval-pipeline .bfs-card-desc {
+  font: .8125rem/1.6 var(--font-sans);
+}
+.chapter-body .canonical-content .atlas-eval-pipeline > div:not(:last-child)::after {
+  content: "" !important;
+  position: absolute;
+  display: block;
+  width: .5rem;
+  height: .5rem;
+  border: solid var(--muted-foreground);
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+  top: 50%;
+  right: -.95rem;
+  left: auto;
+  background: none;
+}
+.chapter-body .canonical-content .atlas-eval-rate {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 4rem;
+  gap: .6rem;
+  align-items: center;
+}
+.chapter-body .canonical-content .atlas-eval-rate strong {
+  text-align: right;
+  font: 650 .9375rem/1.5 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.chapter-body .canonical-content .atlas-eval-rate-track {
+  display: block;
+  height: .75rem;
+  background: var(--plate);
+  border: 1px solid var(--hairline);
+  border-radius: .125rem;
+  overflow: hidden;
+}
+.chapter-body .canonical-content .atlas-eval-rate-track > span {
+  display: block;
+  height: 100%;
+  width: var(--rate);
+  background: var(--signal-ink);
+}
+@container (max-width: 38rem) {
+  .chapter-body .canonical-content .atlas-eval-reference .tsc table.stack-table tr {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--hairline);
+    border-radius: 0;
+    margin: 0;
+    padding: .9rem 0;
+  }
+  .chapter-body .canonical-content .atlas-eval-reference .tsc table.stack-table tbody :is(th,td) {
+    border: 0;
+    padding: .35rem 0;
+  }
+  .chapter-body .canonical-content .atlas-eval-reference .tsc table.stack-table tbody th {
+    font-size: 1rem;
+    margin: 0 0 .35rem;
+  }
+  .chapter-body .canonical-content .atlas-eval-reference .tsc table.stack-table td::before {
+    font-size: .75rem;
+    letter-spacing: 0;
+    color: var(--muted-foreground);
+  }
+  .chapter-body .canonical-content .atlas-eval-results table.stack-table thead {
+    display: block;
+  }
+  .chapter-body .canonical-content .atlas-eval-results table.stack-table thead tr {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .5rem 0;
+  }
+  .chapter-body .canonical-content .atlas-eval-results table.stack-table thead th {
+    font-size: .75rem;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+  .chapter-body .canonical-content .atlas-eval-results table.stack-table thead th:last-child {
+    text-align: right;
+  }
+  .chapter-body .canonical-content .atlas-eval-results table.stack-table tbody tr {
+    padding: .55rem 0;
+  }
+  .chapter-body .canonical-content .atlas-eval-results table.stack-table tbody th {
+    margin: 0;
+  }
+}
+@container (max-width: 46rem) {
+  .chapter-body .canonical-content .atlas-eval-reference .atlas-eval-pipeline {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .chapter-body .canonical-content .atlas-eval-pipeline > div:not(:last-child)::after {
+    top: auto;
+    bottom: -.8rem;
+    left: calc(50% - .25rem);
+    right: auto;
+    transform: rotate(135deg);
+  }
+}
+@container (max-width: 38rem) {
+  .chapter-body .canonical-content .atlas-eval-results table.stack-table td::before {
+    content: none;
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .chapter-body .canonical-content .atlas-eval-rate-track > span {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
