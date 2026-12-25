@@ -19,3 +19,8 @@ Update the active file in-place when changing an *existing rule*. Add an archive
 - Introduced `atlas-figure-shell` for seven CH06/08/10 figure roots with actual shared heading/summary/surface/width behavior; domain-specific geometry and simulations stay distinct.
 - The current DESIGN.md and UX-CONTRACT.md now contain normative rules only; the previous complete files were preserved unchanged above.
 - Verification includes source sync, browser geometry, visual screenshots, existing lab/scrollbar/Reader checks and exact published asset parity.
+
+## 2026-12-25 · Evidence-led visual grammar
+
+- Generalized the tested CH02/CH10 teaching pilots and CH09 comparison, flow and quantitative visual refinements into relationship-first design rules. Keep the current Atlas tokens and native interactions; the design contract itself can evolve when a better shared pattern is verified.
+- The previous visual iteration is recorded in [the CH09 verification note](../../handbook/verification/2026-12-25-evaluation-visual-polish.md). It validated 56 scoped browser component cases; this documentation-only follow-up makes no new runtime coverage claim.
