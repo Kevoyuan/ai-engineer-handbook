@@ -262,12 +262,15 @@ export function Reader({
       table.classList.add("stack-table");
       const body = table.querySelector("tbody") ?? table;
       body.querySelectorAll<HTMLTableRowElement>("tr").forEach((tr) => {
-        const cells = Array.from(tr.querySelectorAll<HTMLTableCellElement>("td"));
-        cells.forEach((cell, i) => {
-          const label = (headers[Math.min(i, headers.length - 1)]?.textContent || "")
+        // Row-header th cells occupy a column too. Counting only td cells
+        // shifts every mobile field label one position to the left.
+        let column = 0;
+        Array.from(tr.cells).forEach((cell) => {
+          const label = (headers[Math.min(column, headers.length - 1)]?.textContent || "")
             .replace(/\s+/g, " ")
             .trim();
-          if (label && !cell.getAttribute("data-label")) cell.setAttribute("data-label", label);
+          if (cell.tagName === "TD" && label && !cell.getAttribute("data-label")) cell.setAttribute("data-label", label);
+          column += cell.colSpan;
         });
       });
     });

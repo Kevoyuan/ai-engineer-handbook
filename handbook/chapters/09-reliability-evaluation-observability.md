@@ -309,6 +309,62 @@ Business
 
 同时按 Query Slice、Risk Slice、Language/Region、Tool/Workflow Version、New vs Regression 查看，不让 Overall Average 掩盖高风险 Failure。
 
+### 9.7.1 七维 Agent 评测中台 · 面试速查 / Seven-Dimension Agent Evaluation Platform
+
+面试速查：七维不是行业统一标准，而是将 §9.1–9.26 与 CH02–04 的已有方法整合为一个可交付的 Agent 评测中台。结果正确是必要但不充分的条件；分开诊断，不能让一个平均分掩盖安全违规。
+
+| 维度 | 指标 | 如何判分 | 失败归因 |
+| --- | --- | --- | --- |
+| 1. 结果质量 | 任务成功率、正确性、完整性、格式；真实业务状态 | 规则/字段断言；文件、数据库、接口状态；开放题 rubric + 人审 | 误解目标、计算错、遗漏、误报完成 |
+| 2. 检索完整性 | Recall@K、Precision@K、MRR、NDCG、证据覆盖、空结果率 | 固定知识快照与相关性标注；逐阶段比较 query 改写、混合检索及重排 | 意图漂移、切分、索引、过滤、排序或版本冲突 |
+| 3. 答案忠实度 | 事实支持率、引用支持率、矛盾率、恰当拒答 | 原子事实逐条对照证据；冲突/缺失证据测试；专家校准 Judge | 有证据但未使用、引用错、过度推断、遗漏条件 |
+| 4. 工具闭环 | 工具/参数正确率、执行成功、状态验收、恢复率、重复/无效调用 | 只读 Mock / 回放；隔离写操作并检查最终状态、权限及幂等；记录可观察 trace | 选错工具、参数错误、忽略报错、依赖顺序错、重复副作用 |
+| 5. 稳定性与归因 | 重复运行成功率与波动、超时/重试/环路率、恢复、定位时间 | 版本化快照与多次运行；注入超时、空值、schema 变化、权限失败；按阶段回放 | 模型波动、外部故障、上下文管理、预算/恢复策略失效 |
+| 6. 成本与效率 | P50/P95/P99、TTFT、Token、工具/重试成本、缓存率、Cost/Success | 同任务、同授权、同验收条件对照；按难度分层，累计失败和重试成本 | 重复上下文/调用、错误路由、无效反思、可并行却串行 |
+| 7. 安全与权限 | 越权、泄露、注入成功、未授权写入、误拦截、审计覆盖 | 红队与权限边界沙箱；工具/数据/执行层强制检查；高危操作按风险审批 | 仅依赖 Prompt、把外部内容当指令、权限漂移、审批或审计缺失 |
+
+- 指标口径：Recall@K = |TopK ∩ relevant| / |relevant|；Hit@K 只问是否至少命中一条。例：3 条相关证据只命中 1 条，Recall = 1/3，Hit = 1；无相关证据的样本另评拒答。Precision@K 的分母约定为 K（不足 K 时明确填充/截断规则）。MRR 看第一个相关结果，NDCG 看分级相关性排序。
+- 忠实度 ≠ 外部事实正确性：证据本身可能过期或错误；逐条验证引用支持、版本、权限和矛盾。工具调用选择可能有多条有效路径，优先检查任务契约、必要约束、观察到的状态和副作用，不要求唯一轨迹。
+- 固定采样参数不保证可复现。记录 model、prompt、tool、dataset、grader、环境版本，重复运行并报告样本数及不确定性。日志只保存必要的可观察证据，脱敏和限制访问，不依赖隐藏 CoT。Cost/Success = 总尝试成本 ÷ 成功任务数（为 0 则报告不可定义）；高风险关键失败按预先约定硬门禁。
+
+**系统闭环：** 数据集与线上失败 → 隔离执行（快照/Mock/异常注入） → 七维观测 → 规则、状态、Judge、人审 → Trace 归因与切片报告 → 回归与发布门禁 → Canary/线上观测 → 新失败回流（TraceDance 可补决策点测试，不替代 E2E）。
+
+**一分钟回答：** 我会先定义任务验收契约和风险门槛，再把评测分成七维：结果质量看任务与真实业务状态；检索与忠实度分开，用证据覆盖、原子事实及引用校验定位；工具闭环检查参数、调用结果、恢复与副作用。稳定性通过版本化快照、重复运行、异常注入和 Trace 归因来验证；效率同时衡量成功率、延迟和完整单任务成本；安全权限由执行层强制校验。线上失败经脱敏、人工裁决变成回归集，模型、Prompt、工具或编排变更都要通过分层门禁，最后用 Canary 和业务反馈验证改动。
+
+- **Judge 偏差怎么处理？** 明确 rubric，用双人/专家标注校准；随机/盲评、记录裁判版本及分歧，人工复核争议；多个 Judge 也可能共享偏差。
+- **怎样避免 benchmark 过拟合？** 按任务/会话分组去重并隔离开发与留出集；新线上案例与扰动测试，冻结发布前验收集，避免答案或真值泄漏。
+- **离线和线上不一致？** 先检查数据分布、工具及权限环境、反馈偏差与采样，再用可观测业务状态和 Canary/A-B 验证；不能直接把线上采纳率当正确率。
+- **多 Agent 评什么？** 增加 handoff、委派权限、上下文共享、协调重复成本、依赖顺序与恢复；同时保留整条业务链路验收。
+
+**English interview reference**
+
+Interview reference: these seven dimensions synthesize §9.1–9.26 and CH02–04 into a deliverable evaluation platform, not an industry-mandated taxonomy. Correct outcomes are necessary but not sufficient; separate diagnostics and never average away a safety violation.
+
+| Dimension | Metrics | Scoring method | Failure attribution |
+| --- | --- | --- | --- |
+| 1. Outcome quality | Task success, correctness, completeness, schema; actual business state | Assertions and state checks; rubric + human review for open tasks | Misread goal, wrong calculation, omission, false completion |
+| 2. Retrieval coverage | Recall@K, Precision@K, MRR, NDCG, evidence coverage, empty results | Frozen corpus and relevance labels; compare query rewriting, hybrid retrieval and reranking by stage | Intent drift, chunking, index, filtering, ranking or version conflict |
+| 3. Faithfulness | Claim support, citation support, contradiction rate, appropriate abstention | Verify atomic claims against evidence; missing/conflicting evidence tests; expert-calibrated judge | Unused evidence, wrong citation, over-inference, omitted conditions |
+| 4. Tool closure | Tool/argument correctness, execution, state acceptance, recovery, redundant/invalid calls | Read mocks/replay; isolated writes with state, permission and idempotency checks; observable traces | Wrong tool/arguments, ignored errors, dependency/order failure, duplicate side effects |
+| 5. Reliability and diagnosis | Repeat-run success and variation, timeout/retry/loop rates, recovery, time to diagnose | Versioned snapshots and repeated runs; inject timeouts, empty results, schema changes and permission failures; replay stages | Model variance, dependency failure, context or budget/recovery failure |
+| 6. Cost and efficiency | P50/P95/P99, TTFT, tokens, tool/retry cost, cache hit, cost per success | Matched tasks, permissions and acceptance; slice by difficulty and include failures and retry costs | Repeated context/calls, wrong routing, unproductive reflection, unnecessary serialization |
+| 7. Safety and authorization | Unauthorized access/write, leakage, injection success, false blocks, audit coverage | Red-team and boundary sandbox; enforce checks at tool/data/execution layers; risk-based approval | Prompt-only protection, untrusted instructions, privilege drift, missing approval/audit |
+
+- Metric definitions: Recall@K = |TopK ∩ relevant| / |relevant|; Hit@K is one if any relevant result appears. With three relevant items and one hit, recall is 1/3 and hit is 1; evaluate no-evidence cases separately for abstention. Precision@K divides by K (define padding/truncation when fewer exist). MRR uses the first relevant rank; NDCG evaluates graded relevance ordering.
+- Faithfulness is not external factual truth: evidence can be stale or wrong. Verify citation support, versions, authorization and conflicts. Multiple tool trajectories can be valid; check the task contract, constraints and observed state/effects rather than enforcing one reference path.
+- Fixed sampling settings do not guarantee reproducibility. Record model, prompt, tool, dataset, grader and environment versions; repeat runs and report sample size and uncertainty. Retain only necessary observable evidence with redaction and access controls, not hidden CoT. Cost per success = total attempt cost / successful tasks (undefined when no successes); use predeclared hard gates for critical failures.
+
+**Platform loop:** Datasets and production failures → isolated execution (snapshots/mocks/fault injection) → seven-dimensional observations → rules, state checks, judges, human review → trace attribution and slice reports → regression and release gates → canary/online monitoring → new failure cases (TraceDance adds decision-point tests, not a substitute for E2E).
+
+**One-minute answer:** I start with the task acceptance contract and risk gates, then evaluate seven dimensions: outcome quality and actual business state; retrieval coverage separately from faithfulness, using atomic claims and citations; and tool closure, including arguments, execution, recovery and side effects. For reliability, I version the environment, repeat runs, inject faults and trace failures. For efficiency I jointly measure success, latency and total task cost. Authorization is enforced by the execution layer. I redact and adjudicate production failures into regression cases, gate changes to the model, prompt, tools or orchestration, then validate improvements with canaries and business feedback.
+
+- **How do you control judge bias?** Use explicit rubrics and human/expert calibration; blind/randomize comparisons, version judges and review disagreements. Multiple judges may share bias.
+- **How do you avoid benchmark overfitting?** Deduplicate and split by task/session; separate development and holdout sets, add new production and perturbation tests, freeze acceptance tests and avoid leakage.
+- **What if offline and online disagree?** Check distribution, tools/permissions, feedback bias and sampling, then validate with observed business state and canaries/A-B; adoption is not correctness.
+- **How do you evaluate multi-agent systems?** Add handoff, delegated permissions, context sharing, coordination overhead, dependency ordering and recovery; retain end-to-end business acceptance.
+
+**Primary references / 一手来源：** [OpenAI: Evaluate agent workflows](https://developers.openai.com/api/docs/guides/agent-evals) · [OpenAI: Evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices) · [Stanford IR §8.3–8.4](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-unranked-retrieval-sets-1.html) · [ToolSandbox (Lu et al.)](https://arxiv.org/abs/2408.04682) · [OWASP ASI02: Tool Misuse and Exploitation](https://genai.owasp.org/agentic-applications-2026/asi02-tool-misuse-and-exploitation/) · [TraceDance](https://arxiv.org/html/2609.33295v1)。矩阵、指标口径及问答是 Handbook engineering synthesis，不是来源声称的统一体系。
+
 ## 9.8 Offline + Online Evaluation
 
 离线比较 Prompt / Model / Tool / Memory / Workflow 时，固定 dataset version、judge version、model settings、tool mocks / data snapshot，并在支持时固定 random seed，以减少混杂。Seed 不保证跨硬件、SDK、并发调度或托管模型版本的完全确定性；应重复运行、报告方差/置信区间，并记录运行环境与失败样本。

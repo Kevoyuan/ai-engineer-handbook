@@ -4386,6 +4386,7 @@ body {
   }
   .chapter-body .canonical-content table.stack-table tbody,
   .chapter-body .canonical-content table.stack-table tr,
+  .chapter-body .canonical-content table.stack-table tbody th[scope="row"],
   .chapter-body .canonical-content table.stack-table td {
     display: block;
     width: 100%;
@@ -4418,7 +4419,14 @@ body {
     font-weight: 700;
     margin-bottom: 3px;
   }
+  .chapter-body .canonical-content table.stack-table tbody th[scope="row"]:first-child,
   .chapter-body .canonical-content table.stack-table td:first-child {
+    padding: 7px 0 6px;
+    background: transparent;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
     font-weight: 700;
     font-size: 1.05em;
     color: var(--ink);
@@ -4440,6 +4448,11 @@ body {
    wrapping to every .stack-table cell also reaches CH09 / CH10 diagram tables
    with fixed min-widths and reopens four horizontal scroll surfaces. */
 @container (min-width: 38rem) {
+  .chapter-body .canonical-content #agent-eval-seven-dimensions table.stack-table :is(th:first-child, td:first-child) {
+    min-width: 7.5rem;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
   .chapter-body .canonical-content .tsc.interp-matrix .tw > table.stack-table :is(th:first-child, td:first-child) {
     overflow-wrap: normal;
     word-break: normal;
