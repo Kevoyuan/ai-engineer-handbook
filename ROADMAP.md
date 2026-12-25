@@ -63,6 +63,14 @@
 - [ ] Extend Notebook from chapter-level saves to section/concept-level saves
 - [ ] Expand Concept coverage and relationship visualization without creating a second semantic source
 
+## Phase 6 — Living knowledge and retrieval evidence
+
+- [x] Add source-grounded updates on lexical vs semantic retrieval, conditional agentic search, LLM Wiki lifecycle and thin harness / skills / tools.
+- [x] Add an executable offline retrieval baseline on the actual section index with source-linked search/read and a frozen development query set.
+- [ ] Add independent held-out judgments, real vector/hybrid retrieval and evaluated Wiki projection.
+- [ ] Validate same-model answer correctness, citation support, token/latency cost and freshness; use only measured results.
+- [ ] Add reviewable incremental source ingestion / invalidation and re-use the existing canonical ownership and concept layers.
+
 ## Coverage rule
 
 The current 01–10 edition now includes the Model / API / Context foundation plus the production Applied AI / RAG / Agent spine. Broader AI Platform coverage is still incomplete until the remaining Chapter 10 serving, deployment, and security-platform sections are complete.

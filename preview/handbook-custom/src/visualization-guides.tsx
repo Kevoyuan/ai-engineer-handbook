@@ -1,8 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useState, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { captureReaderPortalPosition, restoreReaderPortalPosition, type ReaderPortalPosition } from "./reader-portal-position";
 import { createPortal } from "react-dom";
 import "./visualization-guides.css";
+import "./teaching-experiments.css";
 import { PrefixServingGraph } from "./remaining-graph-models";
 
 type Copy = readonly [string, string];
@@ -150,51 +152,61 @@ function Stages({scenario, en}: {scenario: Scenario; en: boolean}) {
     ))}
   </ol>;
 }
-function PrefixTokens({name, tokens, matched}: {name: string; tokens: readonly string[]; matched: number}) {
-  return <div className="v2-token-request">
-    <span className="v2-token-name">{name}</span>
-    <div className="v2-token-sequence">
-      {tokens.map((token, index) =>
-        <span className={"v2-token" + (index < matched ? " reused" : "")} key={index}>
-          {token}
-        </span>)}
-    </div>
-  </div>;
+/** Aligned illustrative segments expose exact-prefix divergence without
+ * treating a segment as one actual tokenizer token. The authorized matched
+ * count comes from the existing scenario, not from text similarity. */
+function PrefixMatrix({scenario, en}: {scenario: typeof kvCases[number]; en: boolean}) {
+  const firstDifference = scenario.a.findIndex((segment,i) => segment !== scenario.b[i]);
+  const common = firstDifference < 0 ? scenario.a.length : firstDifference;
+  const isolated = scenario.matched === 0;
+  const states: Record<string, Copy> = {
+    reusable: ["可复用", "Eligible"], compute: ["计算", "Compute"], isolated: ["隔离", "Isolated"],
+  };
+  return <table className="atlas-prefix-matrix" aria-label={en ? "Aligned illustrative request segments" : "两个请求的示意前缀段对齐"}>
+    <thead><tr><th scope="col"><span className="sr-only">{en ? "Request" : "请求"}</span></th>
+      {scenario.a.map((_,i) => <th key={i} scope="col">{String(i+1).padStart(2,"0")}</th>)}</tr></thead>
+    <tbody>{(["A","B"] as const).map(request => <tr key={request}>
+      <th scope="row">{request}</th>
+      {(request === "A" ? scenario.a : scenario.b).map((segment,i) => {
+        const state = i < scenario.matched ? "reusable" : isolated && i < common ? "isolated" : "compute";
+        return <td key={i} data-state={state}><strong>{segment}</strong><small>{text(states[state],en)}</small></td>;
+      })}
+    </tr>)}</tbody>
+  </table>;
 }
-
 function PrefixGuide({en}: {en:boolean}) {
   const [selected, setSelected] = useState(0);
   const scenario = kvCases[selected];
-  return <section id="concept-demo" className="v2-guide" aria-labelledby="v2-guide-title" data-viz-version="2">
-    <div className="v2-guide-header">
-      <span className="v2-eyebrow">10 / SERVING / DECISION LAB</span>
-      <h3 id="v2-guide-title">{en ? "When is prefix KV reusable?" : "什么条件下可以复用 Prefix KV？"}</h3>
-      <p>{en ? "Compare compatible, diverging and isolated requests. This is a decision model, not a live inference-engine trace."
+  return <section id="concept-demo" className="v2-guide atlas-figure-shell atlas-experiment atlas-prefix-guide" aria-labelledby="v2-guide-title" data-viz-version="2" data-scenario={selected}>
+    <header className="v2-guide-header bfs-head atlas-experiment-head">
+      <h3 className="bfs-title" id="v2-guide-title">{en ? "Where does prefix KV reuse end?" : "缓存复用在哪里结束？"}</h3>
+      <span className="atlas-experiment-tag">{en ? "Illustrative · not measured" : "教学模型 · 非实测"}</span>
+      <p className="bfs-subtitle">{en ? "Compare compatible, diverging and isolated requests. This is a decision model, not a live inference-engine trace."
         : "对比兼容、提前分叉与租户隔离的请求。这是机制教学图，不是真实推理引擎 Trace。"}</p>
-    </div>
+    </header>
     <ScenarioButtons cases={kvCases} current={selected} onChange={setSelected} en={en}/>
-    <PrefixServingGraph scenario={selected} en={en}/>
-    <details className="v2-graph-details">
-      <summary>{en?"Inspect the token-level prefix comparison and lookup checks":"展开逐 token 前缀对比与缓存检查"}</summary>
-    <div className="v2-guide-layout">
-      <div className="v2-main">
-        <div className="v2-diagram-label">{en ? "TWO REQUESTS · COMMON PREFIX" : "两个请求 · 前缀对齐"}</div>
-        <div className="v2-token-panel">
-          <PrefixTokens name="A" tokens={scenario.a} matched={scenario.matched}/>
-          <PrefixTokens name="B" tokens={scenario.b} matched={scenario.matched}/>
-        </div>
-        <div className="v2-legend"><span className="v2-swatch"/> {en ? "Eligible shared prefix tokens (subject to cache key)" : "可匹配的共同前缀（仍需符合 cache key）"}</div>
-        <div className="v2-insight" aria-live="polite" aria-atomic="true" key={selected}>
-          <span>{en ? "DECISION" : "决策结果"}</span>
-          <strong>{text(scenario.result,en)}</strong>
-          <p>{text(scenario.reason,en)}</p>
-        </div>
-      </div>
-      <div className="v2-trace"><span className="v2-diagram-label">{en ? "LOOKUP / EXECUTION" : "查找 / 执行阶段"}</span><Stages scenario={scenario} en={en}/></div>
+    <PrefixMatrix scenario={scenario} en={en}/>
+    <div className="atlas-prefix-legend" aria-label={en ? "Legend" : "状态说明"}>
+      <span data-state="reusable">{en ? "Eligible if compatible and cached" : "满足条件时可复用"}</span>
+      <span data-state="compute">{en ? "Independent computation" : "独立计算"}</span>
+      <span data-state="isolated">{en ? "Isolation denies reuse" : "隔离阻断"}</span>
     </div>
+    <ol className="atlas-prefix-stages" aria-label={en ? "Lookup and execution stages" : "查找与执行阶段"}>
+      {scenario.stages.map((stage,index) => <li key={index} data-state={stage.state}>
+        <small>{String(index+1).padStart(2,"0")}</small>
+        <strong>{text(stage.title,en)}</strong><span>{text(stage.detail,en)}</span>
+      </li>)}
+    </ol>
+    <div className="atlas-prefix-outcome v2-insight" aria-live="polite" aria-atomic="true" data-blocked={scenario.matched === 0}>
+      <strong>{text(scenario.result,en)}</strong>
+      <p>{text(scenario.reason,en)}</p>
+    </div>
+    <details className="v2-graph-details atlas-experiment-disclosure">
+      <summary>{en ? "Inspect the cache-key and execution path graph" : "展开 Cache Key 与执行路径图"}</summary>
+      <PrefixServingGraph scenario={selected} en={en}/>
     </details>
-    <p className="v2-source-note">{en ? "Based on CH10 §§10.2–10.8. Prefix reuse never means sharing mutable Agent session state or skipping Decode."
-      : "对应 CH10 §10.2–10.8：Prefix 复用不代表共享可变 Agent 会话，也不意味着跳过 Decode。"}</p>
+    <p className="atlas-experiment-caption">{en ? "Based on CH10 §§10.2–10.8. Each cell represents an illustrative segment, not a measured token count. Prefix reuse never implies sharing mutable Agent session state or skipping Decode."
+      : "对应 CH10 §10.2–10.8：每格仅示意 token 段，并非真实 token 数量；Prefix 复用不代表共享可变 Agent 会话，也不意味着跳过 Decode。"}</p>
   </section>;
 }
 
@@ -233,6 +245,7 @@ export function VisualizationGuide({slug, en, pane, onReady}: {
   const isServing = slug === "10-serving-deployment-ai-platform";
   const isData = slug === "11-data-sql-engineering";
   const [host, setHost] = useState<HTMLElement | null>(null);
+  const position = useRef<ReaderPortalPosition | null>(null);
   useLayoutEffect(() => {
     if (!isServing && !isData) return;
     const anchor = pane.current?.querySelector(isServing ? "#fig-10-1" : "#data-plane");
@@ -243,11 +256,16 @@ export function VisualizationGuide({slug, en, pane, onReady}: {
     const firstParagraph = anchor.nextElementSibling;
     const nextBlock = firstParagraph?.nextElementSibling;
     const insertionPoint = isData && nextBlock?.tagName === "PRE" ? nextBlock : anchor;
+    position.current = captureReaderPortalPosition(pane.current, insertionPoint);
     insertionPoint.after(slot);
     setHost(slot);
-    return () => slot.remove();
+    return () => { position.current = null; slot.remove(); };
   }, [slug, pane, en, isServing, isData]);
   useLayoutEffect(() => {
+    if (host) {
+      restoreReaderPortalPosition(position.current);
+      position.current = null;
+    }
     onReady(Boolean(host));
     return () => onReady(false);
   }, [host, onReady]);

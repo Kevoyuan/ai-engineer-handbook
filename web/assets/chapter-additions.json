@@ -11,12 +11,24 @@
     {
       "path": "/assets/ch03-rerank-boundaries.html",
       "id": "rerank-boundaries"
+    },
+    {
+      "path": "/assets/ch03-agentic-retrieval-budget.html",
+      "id": "agentic-retrieval-budget"
+    },
+    {
+      "path": "/assets/ch03-primary-source-review-03.html",
+      "id": "primary-source-review-03"
     }
   ],
   "05-document-pdf-rag": [
     {
       "path": "/assets/ch05-grounded-document-agent.html",
       "id": "grounded-document-agent"
+    },
+    {
+      "path": "/assets/ch05-primary-source-review-05.html",
+      "id": "primary-source-review-05"
     }
   ],
   "06-skills-routing": [
@@ -36,6 +48,10 @@
     {
       "path": "/assets/fde-stage07-protocols.html",
       "id": "fde-stage07-protocols"
+    },
+    {
+      "path": "/assets/ch06-primary-source-review-06.html",
+      "id": "primary-source-review-06"
     }
   ],
   "08-agent-orchestration": [
@@ -86,6 +102,14 @@
     {
       "path": "/assets/ch08-subagent-boundaries.html",
       "id": "subagent-boundaries"
+    },
+    {
+      "path": "/assets/ch08-thin-harness-fat-skills.html",
+      "id": "thin-harness-fat-skills"
+    },
+    {
+      "path": "/assets/ch08-primary-source-review-08.html",
+      "id": "primary-source-review-08"
     }
   ],
   "09-reliability-evaluation-observability": [
@@ -145,6 +169,10 @@
     {
       "path": "/assets/ch09-eval-state-reconciliation.html",
       "id": "eval-state-reconciliation"
+    },
+    {
+      "path": "/assets/ch09-primary-source-review-09.html",
+      "id": "primary-source-review-09"
     }
   ],
   "07-memory-context-engineering": [
@@ -175,6 +203,14 @@
     {
       "path": "/assets/ch07-memory-retention.html",
       "id": "memory-retention"
+    },
+    {
+      "path": "/assets/ch07-living-knowledge-wiki.html",
+      "id": "living-knowledge-wiki"
+    },
+    {
+      "path": "/assets/ch07-primary-source-review-07.html",
+      "id": "primary-source-review-07"
     }
   ],
   "10-serving-deployment-ai-platform": [
@@ -201,6 +237,10 @@
     {
       "path": "/assets/fde-stage07-serving.html",
       "id": "fde-stage07-serving"
+    },
+    {
+      "path": "/assets/ch10-primary-source-review-10.html",
+      "id": "primary-source-review-10"
     }
   ],
   "02-enterprise-retrieval": [
@@ -223,6 +263,14 @@
     {
       "path": "/assets/ch02-rag-temporal-validity.html",
       "id": "rag-temporal-validity"
+    },
+    {
+      "path": "/assets/ch02-retrieval-without-vectors.html",
+      "id": "retrieval-without-vectors"
+    },
+    {
+      "path": "/assets/ch02-primary-source-review-02.html",
+      "id": "primary-source-review-02"
     }
   ],
   "12-fde-customer-delivery": [
@@ -237,6 +285,10 @@
     {
       "path": "/assets/ch12-fde-interview-readiness.html",
       "id": "fde-readiness-audit-08"
+    },
+    {
+      "path": "/assets/ch12-primary-source-review-12.html",
+      "id": "primary-source-review-12"
     }
   ],
   "11-data-sql-engineering": [
@@ -251,6 +303,10 @@
     {
       "path": "/assets/fde-stage07-data.html",
       "id": "fde-stage07-data"
+    },
+    {
+      "path": "/assets/ch11-primary-source-review-11.html",
+      "id": "primary-source-review-11"
     }
   ],
   "01-model-api-context-foundations": [
@@ -265,6 +321,16 @@
     {
       "path": "/assets/ch01-model-architecture-axes.html",
       "id": "model-architecture-axes"
+    },
+    {
+      "path": "/assets/ch01-primary-source-review-01.html",
+      "id": "primary-source-review-01"
+    }
+  ],
+  "04-rag-reliability-selective-answering": [
+    {
+      "path": "/assets/ch04-primary-source-review-04.html",
+      "id": "primary-source-review-04"
     }
   ]
 }

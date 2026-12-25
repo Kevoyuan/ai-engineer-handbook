@@ -1,7 +1,7 @@
 # AI Engineer System Framework
 ## 全局知识框架与 2026-09 内容审计
 
-> This document is the system-level knowledge map for the current handbook. It is not a vendor framework. It separates durable engineering layers from product-specific implementations and records the coverage boundary of the current 02–10 chapters. Coverage judgments below are editorial assessments, not empirical certification.
+> This document is the system-level knowledge map for the current handbook. It is not a vendor framework. It separates durable engineering layers from product-specific implementations and records the coverage of the original 02–10 audit (2026-09) and the expanded 01–12 edition. Coverage judgments below are editorial assessments, not empirical certification.
 
 AI Engineering 不能被压成 RAG、Agent 或某个框架。一个生产 AI 系统至少需要同时回答四类问题：
 
@@ -60,14 +60,15 @@ Secrets / Identity · Queue / Storage · Model/Artifact Registry · CI/CD
 - **Runtime Path** 是一次请求怎么完成；
 - **Control Plane + Learning Loop** 是系统如何证明、治理并持续改进 Runtime。
 
-RAG、Memory、MCP、Agent、Eval 都只是这张系统图里的子系统，而不是整张图本身。
+RAG、Memory、MCP、Agent、Eval 都只是这张系统图里的子系统，而不是整张图本身。对外部副作用，Host 必须在执行前独立检查授权、参数和必要确认；事后验收不能替代事前控制。参考 [NIST AI 600-1](https://doi.org/10.6028/NIST.AI.600-1)。
 
 > **AI engineering is the engineering of a controlled runtime plus a measurable learning loop.**
 
-## 2. 当前 02–10 如何映射到框架
+## 2. 原始 02–10 审计与当前 01–12 知识框架
 
 | Handbook | 系统位置 | 当前覆盖判断 |
 |---|---|---|
+| 01 Model / API / Context | Model foundation | Model selection, adaptation and API contracts |
 | 02 Enterprise Retrieval | Knowledge & Evidence | Strong：Exact / BM25 / Dense / Graph / Metadata 的能力边界清楚 |
 | 03 Hybrid Retrieval & Routing | Runtime · Route / Context | Strong：Query shape、hybrid、RRF、rerank、budget 分层完整 |
 | 04 RAG Reliability | Validate / Decision Policy | Strong：Evidence Sufficiency、Claim Verification、abstention 边界明确 |
@@ -77,6 +78,8 @@ RAG、Memory、MCP、Agent、Eval 都只是这张系统图里的子系统，而�
 | 08 Agent Orchestration | Runtime · Workflow / Execution | Strong：bounded loop、graph、artifact、idempotency、HITL、repair scope |
 | 09 Reliability / Eval / Observability | Control Plane + Learning Loop | Strong：Trace、Dataset、Evaluator、Release Gate、Monitoring、Cost 已形成生产闭环 |
 | 10 Serving / Deployment / Security | Platform Foundation + Control Plane | 已覆盖 KV/Prefix Cache、Sandbox、多租户；完整部署生命周期和容量工程仍待扩展 |
+| 11 Data / SQL | Knowledge and platform | CDC, governed analytics and features |
+| 12 FDE / Customer Delivery | Product and delivery | Discovery, acceptance and handoff |
 
 ## 3. Validation：哪些知识可以继续作为 canonical principle
 
@@ -106,7 +109,7 @@ Canonical principles 保留：
 
 `Skill Match ≠ Authorization` 与 `The model proposes; the host executes` 继续保留。
 
-但 MCP 必须按版本理解。到 `2026-07-28` revision，MCP 已转向 stateless protocol core，并继续强化 OAuth / OIDC authorization，同时引入/调整 extensions 与 Tasks。因而正确表述应是：
+但 MCP 必须按版本理解。到 `2026-07-28` revision，MCP 已转向 stateless protocol core，并继续强化 OAuth / OIDC authorization，Tasks 已从原实验性核心功能转为可选扩展；客户端/服务端需协商扩展能力，SDK 落地进度不等于规范发布。参见 [MCP 2026-07-28 release](https://blog.modelcontextprotocol.io/posts/2026-07-28/) 与 [Tasks 扩展](https://github.com/modelcontextprotocol/ext-tasks)。因而正确表述应是：
 
 > **MCP standardizes protocol-level capability access and includes transport-level authorization mechanisms, but it still does not replace application business authorization, policy, approval, idempotency, transaction semantics, or task verification.**
 
@@ -261,3 +264,15 @@ Primary/current references used for this audit:
 本章系统分层与 Strong 评级属于编辑判断，不是行业标准或实测认证。Chapter 01 已于 2026-10-04 建立 Model / API / Context foundation；更深的训练基础设施、完整部署生命周期和容量工程仍可继续扩展。
 
 核对依据：[MCP 2026-07-28](https://blog.modelcontextprotocol.io/posts/2026-07-28/)。完整范围、逐节结论与未验证项见 [本次审计](../verification/2026-09-28.md)。
+
+## 2026-12-24 primary-source review · verified corrections and scope
+
+### §1–3 架构边界
+
+先授权后行动；结果验收不替代授权。01–12 是本书工程分层而非行业规范；2026-07-28 MCP Core 无状态不等于业务无状态，Tasks 为可选扩展。
+
+- [doi.org — NIST.AI.600-1](https://doi.org/10.6028/NIST.AI.600-1)
+- [blog.modelcontextprotocol.io — reference](https://blog.modelcontextprotocol.io/posts/2026-07-28/)
+- [github.com — ext-tasks](https://github.com/modelcontextprotocol/ext-tasks)
+
+**Audit boundary:** 全章阅读/结构审阅与重点事实一手核对，非每项主张、所有旧引用或独立性能实验的认证。见 [全书核验记录](../verification/2026-12-24-primary-source-audit.md)。

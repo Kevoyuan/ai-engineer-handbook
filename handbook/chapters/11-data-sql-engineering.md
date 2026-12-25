@@ -49,7 +49,7 @@ source event (source_id, entity_id, version, operation, event_time)
     → reject / quarantine impossible records
     → deduplicate by (source_id, source_event_id)
     → merge only if incoming version is newer
-    → atomic sink commit + checkpoint
+    → recoverable sink commit + checkpoint advancement (handle replay if in separate stores)
 ```
 
 Use an **idempotency key scoped to the business operation**. Do not invent “exactly once” guarantees across an HTTP side effect, a stream processor and a different database without a distributed transaction protocol or application-level reconciliation. In at-least-once systems, enforce idempotent *effects*.
@@ -189,7 +189,7 @@ STORED AS SCD TYPE 2;
 
 ### 11.10.2 Q18 · Delta CDF, initial snapshot and a 30-day replay: what can go wrong?
 
-Delta Change Data Feed must be enabled; it captures **only changes after enablement** and adheres to retention limits. CDC bootstrap must reconcile a consistent initial snapshot with a clearly positioned continuation offset to avoid omissions/duplication. A “replay 30 days” request is **not possible by assumption** merely because CDF exists; retention and archival policy determine the feasible window.
+Legacy OSS/Databricks Delta Change Data Feed must be enabled and captures **only changes after enablement**. Databricks automatic CDF computes changes at read time for supported UC-registered/managed row-lineage tables (DBR 19+); it does not require legacy per-table enablement. Both have finite available version history; they cannot be combined on the same table. See [current Databricks CDF requirements](https://docs.databricks.com/aws/en/tables/features/change-data-feed#requirements). CDC bootstrap must reconcile a consistent initial snapshot with a clearly positioned continuation offset to avoid omissions/duplication. A “replay 30 days” request is **not possible by assumption** merely because CDF exists; retention and archival policy determine the feasible window.
 
 ```text
 initial snapshot at source boundary S
@@ -275,13 +275,13 @@ FROM ranked
 WHERE rn = 1 AND is_deleted = false;
 ```
 
-**Preconditions:** `source_version` must be monotonic **within a unique canonical order stream**, each source event ID is stable, a tie policy exists, and `is_deleted` correctly encodes tombstones. Otherwise the query is still wrong. Use **point-in-time SCD2 joins** for facts as known at event time rather than joining to a future customer state. **Gaps-and-islands** questions require specifying what “consecutive” means (calendar days, business days or bounded minutes).
+**Preconditions:** `source_version` must be monotonic **within a unique canonical order stream**, each source event ID is stable, a tie policy exists, and `is_deleted` correctly encodes tombstones. Otherwise the query is still wrong. Use **point-in-time SCD2 joins** for facts effective at event time rather than joining to a future customer state; when reconstructing what was actually known then, also constrain system/availability time. **Gaps-and-islands** questions require specifying what “consecutive” means (calendar days, business days or bounded minutes).
 
 ### 11.10.6 Q22 · Are Unity Catalog row filters sufficient for Text-to-SQL security?
 
 **No single layer is sufficient.** Identity source, object-level grants, row/column restrictions, query parser/policy, result caps, redaction and audit must cooperate.
 
-Databricks Unity Catalog supports **table-level row filters/masks** and **ABAC policies** over governed tags. **Neither grants base table access on its own**; GRANTs are separate. ABAC can apply policy at catalog/schema scope and is useful for central enforcement, but it introduces feature and compute-version constraints, rule conflicts, and performance implications. As of documented 2026 AWS requirements, ABAC requires serverless or supported DBR configurations (e.g. 16.4+ for standard; fine-grained config for dedicated) and tags take time to propagate; treat these as version-specific product facts, not universal SQL rules.
+Databricks Unity Catalog supports **table-level row filters/masks** and **ABAC policies** over governed tags. Row filter/mask policies, including ABAC row/column filtering, do not grant base table access; object grants are separate. Other modern ABAC grant/deny policies have a distinct, restricted scope, so do not generalize this statement to every ABAC mechanism. [ABAC core concepts](https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/core-concepts). ABAC can apply policy at catalog/schema scope and is useful for central enforcement, but it introduces feature and compute-version constraints, rule conflicts, and performance implications. As of documented 2026 AWS requirements, ABAC requires serverless or supported DBR configurations (e.g. 16.4+ for standard; fine-grained config for dedicated) and tags take time to propagate; treat these as version-specific product facts, not universal SQL rules.
 
 ```text
 SSO/identity → trusted session/entitlements
@@ -454,7 +454,7 @@ events/CDC → feature calculation/versioning → governed offline table
 
 For time-dependent data, a robust as-of join may need both *event time* and *availability time* constraints: a late-arriving event may claim an earlier timestamp but not have been available to the model at its historical prediction time. State which historical question you are evaluating: “what actually happened” or “what could the model know then.” This bitemporal distinction is a general data-engineering design beyond any one Feature Store API.
 
-Databricks offers **Feature Views** (public preview as of the reviewed documentation) and table-based feature authoring; reference availability and runtime/version restrictions rather than assuming every workspace supports the same API.
+Databricks offers **Feature Views** (GA since 2026-10-12 for batch, streaming and request-time; [release notes](https://docs.databricks.com/aws/en/release-notes/product/2026/october#feature-views-are-now-generally-available)) and table-based feature authoring; reference availability and runtime/version restrictions rather than assuming every workspace supports the same API.
 
 ### Q57 · SQL vs NoSQL: Choosing a Data Store：什么时候换数据库反而更危险？
 
@@ -475,3 +475,25 @@ Start with query patterns, consistency and transaction boundaries:
 **Primary verification:** [Databricks Feature Store overview](https://docs.databricks.com/aws/en/machine-learning/feature-store), [Feature Store point-in-time lookup semantics](https://docs.databricks.com/aws/en/machine-learning/feature-store/concepts), [Model lifecycle in UC](https://docs.databricks.com/aws/en/machine-learning/manage-model-lifecycle/). Storage choice matrix is handbook synthesis and must be validated with a workload benchmark.
 
 **Cross-chapter:** CH10 owns serving, model registry and transactions; CH11 owns features, point-in-time SQL and source ownership; CH02 owns document retrieval indexes.
+
+## 2026-12-24 primary-source review · verified corrections and scope
+
+### §11.3–11.10 CDC 与治理
+
+传统 Delta CDF 需启用；Databricks automatic CDF 支持满足要求的 UC 表读取时计算。sink/offset 分离考虑重放；事件有效时间不等于已知时间。Row filter 和 mask 不授予 SELECT；新版 ABAC 有其他有限作用域。
+
+- [docs.databricks.com — change-data-feed](https://docs.databricks.com/aws/en/tables/features/change-data-feed)
+- [docs.delta.io — reference](https://docs.delta.io/delta-streaming/)
+- [docs.databricks.com — core-concepts](https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/core-concepts)
+- [docs.databricks.com — cdc](https://docs.databricks.com/aws/en/ldp/cdc)
+- [spark.apache.org — apis-on-dataframes-and-datasets.html](https://spark.apache.org/docs/4.0.3/streaming/apis-on-dataframes-and-datasets.html)
+
+### §11.10 / §11.12 Feature Views 和企业语义
+
+Feature Views 已于 10 月12 日 GA；Unity Ontology 支持治理的知识/业务上下文，学习的关系不自动变成经过批准的指标定义。Genie Agent MCP GA（11 月20 日）、子代理 Beta（12 月2 日）是厂商实现例。
+
+- [docs.databricks.com — october#feature-views-are-now-generally-available](https://docs.databricks.com/aws/en/release-notes/product/2026/october#feature-views-are-now-generally-available)
+- [docs.databricks.com — unity-ontology](https://docs.databricks.com/aws/en/unity-ontology)
+- [docs.databricks.com — 2026](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026)
+
+**Audit boundary:** 全章阅读/结构审阅与重点事实一手核对，非每项主张、所有旧引用或独立性能实验的认证。见 [全书核验记录](../verification/2026-12-24-primary-source-audit.md)。

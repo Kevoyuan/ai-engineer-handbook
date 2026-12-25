@@ -194,3 +194,14 @@ Coverage = 回答数/请求数；Selective Risk = 错误回答数/回答数，�
 补充一手资料（仅支持对应概念/实现，不证明整章方案普遍最优）：
 
 - [ALCE citation evaluation](https://arxiv.org/abs/2305.14627)
+
+## 2026-12-24 primary-source review · verified corrections and scope
+
+### §4.2 / §4.5 风险与证据
+
+部分回答与多子问题须明确计分单位；阈值在验证集校准、独立测试和漂移切片复核。引用支持、事实正确性与不当拒答应分开测量。六类门禁是工程建议。
+
+- [arxiv.org — 2006.09462](https://arxiv.org/abs/2006.09462)
+- [aclanthology.org — reference](https://aclanthology.org/2023.emnlp-main.398/)
+
+**Audit boundary:** 全章阅读/结构审阅与重点事实一手核对，非每项主张、所有旧引用或独立性能实验的认证。见 [全书核验记录](../verification/2026-12-24-primary-source-audit.md)。

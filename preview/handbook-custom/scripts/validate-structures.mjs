@@ -57,7 +57,9 @@ for(const token of ["CitationGraph","TraceEvaluationGraph","FdeArchitectureGraph
 for(const token of ["GraphCanvas","atlas-graph-edge","data-node","data-edge","pathFor"])
  assert(graph.includes(token),"Graph primitive missing: "+token);
 assert(reader.includes('hasStructuralGuide(chapter.slug)'),"Reader has to mount structural diagrams");
-assert(reader.includes('|| hasStructuralGuide(chapter.slug)'),"Lab deep link must defer until lazy diagram");
+assert(reader.includes('hasStructuralGuide(chapter.slug) && (') &&
+       reader.includes('onReady={setDiagramReady}') && reader.includes('jump(anchor.id)'),
+  "Structural lab deep link must defer until its lazy diagram is ready");
 assert(style.includes("container-type: inline-size"),"Responsive breakpoints must use Reader width");
 assert(style.includes("min-height:44px"),"Touch targets must remain 44px");
 assert(style.includes("prefers-reduced-motion: reduce"),"Must support reduced motion");

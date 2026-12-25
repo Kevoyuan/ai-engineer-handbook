@@ -359,14 +359,18 @@ authorization / tenant match
 
 ## 3.11 Full conversational RAG loop
 
+授权由可信服务在检索前限定候选域，返回结果进入重排前再验证。参考 [Azure AI Search document-level access](https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview)；并非模型自行猜测权限。
+
 ```text
 User Turn
 → Conversation State Reducer
 → Topic / Correction Detection
 → Referent Resolution
 → Standalone Retrieval Query
+→ Trusted identity / Authorization + Capability Check
 → Query Router
-→ Exact / BM25 / Dense / Hybrid / Tool
+→ Authorized Exact / BM25 / Dense / Hybrid / Tool
+→ Authorization Recheck / Dedup
 → Rerank
 → Entity + Constraint Validation
 → Evidence Sufficiency
@@ -475,3 +479,37 @@ Question "What carrier rule applies to order 42?"
 **Evaluation**: freeze query IDs and tenant rights; split exact-ID, conversational, policy-rewrite, negation and “no authorized answer” slices. Compare answer-bearing document Recall@k, changes to protected entity slots, permission leakage, rewriter hallucination and p95/cost. A rewrite that retrieves a plausible but wrong customer document is worse than no rewrite.
 
 **Source:** [HyDE original paper](https://arxiv.org/abs/2212.10496); [Azure vector filters](https://learn.microsoft.com/en-us/azure/search/vector-search-filters) for engine-specific filter order. CH02 owns index permissions and embeddings; CH07 owns conversation state and protected memory.
+
+## 3.15 按需 Agentic Retrieval：低成本召回与有界补检
+
+先判断证据形状与访问范围，再选最简单的检索路径。固定 ID 走精确索引，普通知识问答可先用关键词或混合检索。高频固定意图可用规则或小模型，开放复杂意图才交给 LLM；是否值得增加路由层取决于真实任务的准确率、成本与尾延迟。
+
+查询扩展不是每次都必需。首轮证据不足、歧义或冲突时再进行改写/别名搜索、补检或重排；保留原始问题、实体 ID、否定、时间和授权约束。设定检索轮次、候选数、时间与上下文预算；无充分证据则澄清或拒答。
+
+评估必须区分检索命中、答案正确与来源引用。固定语料、查询集和相关性标注，比较 Hit@K、MRR、真实 Recall@K（需要完整相关性标注）、P95、候选上下文量与索引成本。后续用同一个生成模型比较答案准确率、出处、实际 Token 与每成功任务成本。不得用交互模拟的路径覆盖率冒充真实检索效果。
+
+**Source boundary:** 以上为 Handbook 工程综合与设计建议；厂商资料用于说明已公开机制，不是本项目实测或通用性能保证。
+
+- [Anthropic: Building effective AI agents](https://www.anthropic.com/research/building-effective-agents)
+- [OpenAI API: File search](https://developers.openai.com/api/docs/guides/tools-file-search)
+
+## 2026-12-24 primary-source review · verified corrections and scope
+
+### §3.1–3.5 融合、重排与路由
+
+RRF 的 k、重排分数含义必须经本地数据评估。未授权候选进入 rerank 是授权失败而不是排序问题。缓存按用途绑定实际查询、有效权限、版本和必要时间条件。
+
+- [cormack.uwaterloo.ca — cormacksigir09-rrf.pdf](https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf)
+- [sbert.net — usage.html](https://sbert.net/docs/cross_encoder/usage/usage.html)
+- [datatracker.ietf.org — rfc9111#section-3.5](https://datatracker.ietf.org/doc/html/rfc9111#section-3.5)
+
+### §3.7–3.14 对话与改写
+
+补齐可信授权及检索后复核，不用改写或 HyDE 虚构内容作为证据；独立评估多轮指代恢复与召回。
+
+- [learn.microsoft.com — search-document-level-access-overview](https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview)
+- [arxiv.org — 2005.11723](https://arxiv.org/abs/2005.11723)
+- [arxiv.org — 2003.13624](https://arxiv.org/abs/2003.13624)
+- [arxiv.org — 2212.10496](https://arxiv.org/abs/2212.10496)
+
+**Audit boundary:** 全章阅读/结构审阅与重点事实一手核对，非每项主张、所有旧引用或独立性能实验的认证。见 [全书核验记录](../verification/2026-12-24-primary-source-audit.md)。

@@ -308,12 +308,14 @@ GraphQueryNode.run(TrustedContext ctx, GraphLookupRequest request) {
 
 ~~~cypher
 MATCH (a:Service {tenantId: $tenantId, serviceId: $serviceId})
-MATCH (a)-[:DEPENDS_ON*1..2]->(b:Service {tenantId: $tenantId})
+MATCH p = (a)-[:DEPENDS_ON*1..2]->(b:Service {tenantId: $tenantId})
+WHERE all(n IN nodes(p) WHERE n.tenantId = $tenantId)
+  AND all(r IN relationships(p) WHERE r.tenantId = $tenantId)
 RETURN DISTINCT b.serviceId AS dependency
 LIMIT 50
 ~~~
 
-仅为 Neo4j/Cypher 查询示例：应用必须对每个节点/边和返回属性落实真实 ACL；WHERE tenantId 过滤本身并不代表完整租户授权。建议把合法查询形状限制在经过审核的模板集合，避免把任意可变长度、路径类型、返回列交给 LLM 自由拼接。
+仅为 Neo4j/Cypher 教学示例，假设所有路径节点和关系具有可信 tenantId；全路径谓词约束返回路径而不是证明遍历前授权。数据库权限、可信身份及每个节点/边和返回属性的真实 ACL 仍为主边界，缺少 scope 排除。见 [Neo4j variable-length paths](https://neo4j.com/docs/cypher-manual/current/patterns/variable-length-paths/) 与 [predicate functions](https://neo4j.com/docs/cypher-manual/current/functions/predicate/)。建议把合法查询形状限制在经过审核的模板集合，避免把任意可变长度、路径类型、返回列交给 LLM 自由拼接。
 
 ### 2.9.2 图数据库慢在哪里：先找起点，再看扩张率
 
@@ -471,3 +473,39 @@ query intent + as_of time + authorized scope
 验证应覆盖四类坏例：新版已生效但旧切片仍命中；新版尚未生效却被提前引用；源记录已撤回但索引或缓存仍可见；用户明确查历史却只收到当前版。分别测 source-to-query lag、过期证据引用率、同一事实的版本冲突率和带正确 `as_of` 的答案支持率。检索后过滤是受限底层的一种补救，但候选窗口不足时会漏掉合法证据；它不能替代权限边界或源端核验。
 
 **来源边界：**本节是对本章 §2.5、§2.8、§2.10 和第 4 章证据充分性规则的工程综合，起点是收件箱中无原始出处的面试稿。稿中的“时态向量库隔离”“每次更新都在同一事务中写入向量和元数据”“工业基线”等不是通用能力或已验证标准；实现必须按所用存储系统与业务源的一致性契约确定。
+
+## 2.12 无需向量的检索基线：何时用 grep、BM25 与语义索引
+
+查询如果是「假期」，原文只有「放假条例」，逐字 grep 会漏掉原文。模型可以扩展搜索词（休假、年假等），但这会增加模型调用和检索回合，并不能保证所有同义表达都覆盖。
+
+小型、术语稳定的代码与技术文档：先试精确搜索和原文读取；大量、高频变更的企业文档：倒排索引支持高效词项召回，BM25 提供词频与文档长度归一化的排序。向量检索补充语义改写与同义词召回。文档数量不是硬阈值，应实测语料大小、查询频率、索引维护成本与漏检。
+
+长上下文、索引与按需读取可以共存。OpenAI 在 ChatGPT Enterprise 文档处理中明确描述直接注入部分内容与私有索引检索相结合的方式；不能据此推断其他套餐、Projects 或所有模型的未公开具体实现。
+
+**Source boundary:** 以上为 Handbook 工程综合与设计建议；厂商资料用于说明已公开机制，不是本项目实测或通用性能保证。
+
+- [OpenAI: Optimizing file uploads in ChatGPT Enterprise](https://help.openai.com/en/articles/10029836-optimizing-file-uploads-in-chatgpt-enterprise)
+- [OpenAI API: Retrieval](https://developers.openai.com/api/docs/guides/retrieval)
+
+## 2026-12-24 primary-source review · verified corrections and scope
+
+### §2.1–2.4 检索算法
+
+Term Query 匹配索引词项而非原始字符串；BM25、DPR、GraphRAG 和 ColBERT 需在各自语料、预算与权限条件下评估。BEIR 结果不是所有业务负载的统一排名。
+
+- [www.elastic.co — query-dsl-term-query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-term-query)
+- [arxiv.org — 2104.08663](https://arxiv.org/abs/2104.08663)
+- [arxiv.org — 2004.04906](https://arxiv.org/abs/2004.04906)
+- [arxiv.org — 2404.16130](https://arxiv.org/abs/2404.16130)
+- [arxiv.org — 2004.12832](https://arxiv.org/abs/2004.12832)
+
+### §2.7–2.11 权限、图查询、时间
+
+候选资格过滤不代表 ANN 内部遍历绝不访问其他节点；安全过滤不能被局部向量 filter 覆盖。Cypher 需检查全路径元素与数据库 ACL；业务有效时间和系统记录时间分开。
+
+- [learn.microsoft.com — vector-search-filters](https://learn.microsoft.com/azure/search/vector-search-filters)
+- [learn.microsoft.com — hybrid-search-how-to-query](https://learn.microsoft.com/azure/search/hybrid-search-how-to-query)
+- [neo4j.com — reference](https://neo4j.com/docs/cypher-manual/current/patterns/variable-length-paths/)
+- [www.ibm.com — 12.1.x?topic=tables-bitemporal](https://www.ibm.com/docs/en/db2/12.1.x?topic=tables-bitemporal)
+
+**Audit boundary:** 全章阅读/结构审阅与重点事实一手核对，非每项主张、所有旧引用或独立性能实验的认证。见 [全书核验记录](../verification/2026-12-24-primary-source-audit.md)。

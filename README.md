@@ -139,6 +139,14 @@ change
 
 A successful React build does not update `web/site` by itself. Production-facing UI changes must include a refreshed published artifact before merge.
 
+## Retrieval Lab (offline)
+
+Use the actual bilingual Atlas section index to compare exact scans, the current section-ranker, and BM25. The [retrieval lab](examples/retrieval-lab/README.md) includes a frozen 24-question development benchmark, source-linked `search` and `read` commands, and reproducible baseline evidence. Semantic/vector, Wiki and model-answer comparisons are planned, not measured here. No keys or server required.
+
+## Knowledge verification
+
+See the [2026-12-24 all-chapter primary-source audit](handbook/verification/2026-12-24-primary-source-audit.md) for verified corrections and explicit unverified boundaries. Every published chapter includes a dated evidence note.
+
 ## Maintenance
 
 The canonical operating procedure lives in **[MAINTENANCE.md](./MAINTENANCE.md)**.
@@ -151,6 +159,6 @@ The [GBrain integration runbook](docs/integrations/gbrain/README.md) prepares an
 
 ## FDE curriculum integration (2026-10-08)
 
-FDEInterviews provides a 167-concept curriculum across ten original tracks. The [full source-track-to-canonical-chapter crosswalk](handbook/references/fde-2026-concept-crosswalk.md) assigns each concept to one stable knowledge owner. This is an **editorial classification**, not proof of deep coverage or access to premium course material.
+The 2026-10-08 FDEInterviews snapshot had 167 concepts across ten tracks. The current [catalog](https://fdeinterviews.com/concepts) shows 201 as of 2026-12-24; the historical 167-topic crosswalk is not an audit of the 34 net additions. The [full source-track-to-canonical-chapter crosswalk](handbook/references/fde-2026-concept-crosswalk.md) assigns each concept to one stable knowledge owner. This is an **editorial classification**, not proof of deep coverage or access to premium course material.
 
 CH11 adds data/SQL/CDC/Spark foundations; CH12 adds customer discovery, walking skeleton, delivery acceptance and handoff. Existing model, RAG, agent, evaluation and serving knowledge remains in CH01–10. The four-layer Atlas Knowledge Spine remains unchanged, with data engineering and field delivery grouped under production.

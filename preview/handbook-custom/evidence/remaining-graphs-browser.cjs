@@ -34,8 +34,15 @@ try{
    await page.goto(base+"#read/"+spec.slug+"/concept-demo");
    const demo=page.locator("#concept-demo");
    const graph=demo.locator('[data-graph="'+spec.id+'"]');
+   if (spec.id==="serving") {
+     await demo.locator(".atlas-prefix-matrix").waitFor();
+     const disclosure=demo.locator(".v2-graph-details");
+     assert.equal(await disclosure.getAttribute("open"),null,"Aligned segment matrix is primary");
+     await disclosure.locator("summary").click();
+     assert.notEqual(await disclosure.getAttribute("open"),null,"Original execution graph is still accessible");
+   }
    await graph.waitFor();
-   assert.equal(await graph.count(),1,"A single graph must be primary for "+spec.id);
+   assert.equal(await graph.count(),1,"Exactly one authored path graph for "+spec.id);
    assert.equal(await graph.locator(".atlas-graph-svg").count(),1);
    if(["routing","evidence-gates","agent-loop"].includes(spec.id)){
      const steps=demo.locator(".concept-step-inspector");

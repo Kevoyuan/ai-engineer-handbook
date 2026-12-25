@@ -19,7 +19,12 @@ async function openChapter(page, chapter) {
   await page.locator(".canonical-content " + chapter.ids[0]).waitFor({
     state: "visible", timeout: 45000,
   });
+  // Canonical HTML can arrive before lazy teaching portals above the target.
+  // Wait for the chapter's actual lesson mount before measuring or scrolling.
+  await page.locator("#concept-demo").waitFor({ state: "visible", timeout: 45000 });
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
 function assertNumber(value, min, message) {

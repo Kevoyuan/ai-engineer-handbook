@@ -630,7 +630,7 @@ correct with lineage
 
 Letta V1 SDK 文档中，memory blocks 是持久、可编辑、可以长期附着在 Agent Context 中的结构；archival memory 则可以通过搜索按需召回。
 
-当前 [Agent SDK memory](https://docs.letta.com/agent-sdk/memory) 则使用 agent-owned Git repository / MemFS：初始化记忆成为 `system/` 下的 Markdown 文件，其他文件按需读取，编辑经 commit / push 后持久化。迁移时应按 SDK 版本核对存储与提交语义。
+当前 [Agent SDK memory](https://docs.letta.com/agent-sdk/memory) 则使用 agent-owned Git repository / MemFS：当前 [MemFS](https://docs.letta.com/concepts/memfs) 的根目录 Markdown 每轮加载，`system/` 是旧 Agent 布局；嵌套目录/索引按需读取，Git 本地编辑需 commit / push 持久化。迁移时应按 SDK 版本核对存储与提交语义。
 
 这说明长期记忆不必只有“Vector DB Top-K”，还可以区分：
 
@@ -642,7 +642,7 @@ retrievable archival state
 
 #### Mem0
 
-Mem0 当前文档强调 memory extraction、store、update / contradiction handling、semantic / graph retrieval，并支持按 user / agent / run 等维度组织记忆。
+[Mem0 当前文档](https://docs.mem0.ai/core-concepts/how-it-works) 区分 Platform 与 OSS：自动提取是 ADD；矛盾记录可能并存，更正/撤回须显式 update/delete。Platform 组合语义、关键词、实体与时间信号，OSS 可选 reranking，但不应宣称 OSS 支持 Graph Memory。
 
 它说明：
 
@@ -814,7 +814,7 @@ Raw Source
 
 ### 7.11.4 OKF：一个实现例，不是企业知识的唯一格式
 
-手册引用 Open Knowledge Format（OKF）作为一种人和 Agent 都可读取的知识组织方式。当前 OKF 公开规范仍是 draft；它使用 Markdown + YAML frontmatter + index 组织 typed knowledge bundle，强调 git-friendly 和 agent-readable。
+手册引用 Open Knowledge Format（OKF）作为一种人和 Agent 都可读取的知识组织方式。当前上游 [OKF v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) 用 Markdown、frontmatter、根 index、type、trace/trust 和 supersession 等字段组织 knowledge bundle；trust 为建议而非 ACL，stale_after 不等于事实错误。它不是通用正式行业标准。
 
 这说明一种可复用方向：
 
@@ -1359,16 +1359,17 @@ Receipt 是**本手册建议的实现契约**，并非文章或 Headroom 固定 
 
 只有写入和召回、没有保留策略的 Memory，会在几个月内变成噪声库：过时事实仍被召回、低价值片段挤占 Top-K、合规要求删除的内容还留在索引与摘要里。所以遗忘不是“定期清理脚本”，而是一组必须显式定义的保留策略。
 
-### 7.14.1 四种“遗忘”要先分开
+### 7.14.1 五种“有效性、保留与遗忘”机制要先分开
 
 | 机制 | 改变什么 | 事实是否仍成立 | 典型实现 |
 |---|---|---|---|
-| Retention expiry | `valid_to` 到期，默认退出召回 | 否，时间上已不成立 | 有效期字段 + 召回前过滤 |
+| Validity expiry | `valid_to` 到期，默认退出当前事实召回 | 历史 as-of 仍可能成立 | 有效期字段 + 当前/历史查询过滤 |
+| Retention expiry | `retain_until` 到期，按保留策略处理存储 | 事实仍可能成立 | 合法归档或删除流程 |
 | Salience decay | 排序权重下降 | 是 | 打分函数中的时间/使用因子 |
-| Capacity eviction | 存储层级迁移，不改变有效性 | 是 | hot → warm → cold → tombstone |
+| Capacity eviction | 缓存淘汰或存储层级迁移，不改变有效性 | 是 | hot → warm → cold，按策略恢复 |
 | Deletion | 记录本体被移除 | — | 合规删除，并失效派生视图、索引与缓存 |
 
-前三者都是“降低默认召回优先级或迁移存储层”，不是删除；第四者受法规、合同或用户请求约束，必须真正覆盖原始记录、向量索引、摘要、缓存以及备份策略所声明的范围。
+有效期是事实资格的硬过滤，衰减是排序，淘汰是存储管理；保留期到期可触发归档或删除。删除可源于普通生命周期、合同、撤回或法律要求，应覆盖受约束的原始记录、索引、摘要、缓存和备份。元数据也可能是个人数据。见 [GDPR Arts. 5,16,17,19](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng)；此为治理设计而非法律意见。
 
 > **Forgetting is a retention policy. Deletion is a compliance action. Do not implement one and call it the other.**
 
@@ -1383,15 +1384,15 @@ safety / compliance rules      → 版本化替换，不按使用频率淘汰
 financial / legal definitions  → 随来源口径更新，不随闲置衰减
 ~~~
 
-这些内容的生命周期由来源权威与有效期决定，而不是由“最近有没有被用到”决定。它们只有两种合法的“遗忘”：显式更正（新版本 supersede 旧版本并保留 lineage，见 §7.10.7），或有效期到期。
+这些内容的生命周期由来源权威与有效期决定，而不是由“最近有没有被用到”决定。显式更正、业务有效期、权限撤回和合规/保留期限均可能改变召回或存储；保留 lineage 也必须有合法依据。
 
 ### 7.14.3 重要度不能只由模型自己打
 
-如果 importance 由写下这条记忆的模型自评，模型会系统性高估自己刚产生的推断。更可用的信号：
+如果 importance 只由产生记忆的模型自评，可能过度重视未经验证的近期推断；这是一项需要评估的风险，非已证实的通用规律。更可用的信号：
 
 ~~~text
-source_kind        user_explicit > tool_observed > model_inferred
-scope              tenant / project > thread > turn
+source_kind        authoritative for this predicate; e.g. user preference vs ERP fact
+scope              applicable specificity, validity time and trusted scope
 decision impact    cited by a decision, constraint check or repair
 reuse evidence     retrieved and confirmed useful, not merely retrieved
 freshness          inside the declared validity window
@@ -1418,7 +1419,7 @@ Query
 
 ### 7.14.5 淘汰要留指针，不要留空位
 
-分层淘汰的终点是 tombstone，而不是黑洞：
+分层淘汰与删除是不同动作；只有在符合治理要求时保留最小 tombstone：
 
 ~~~text
 hot     working state / profile view            ← 每次请求可用
@@ -1427,7 +1428,7 @@ cold    archived events, searchable on demand   ← 默认不召回
 tomb    deleted per policy, id + reason kept    ← 可审计，不可读内容
 ~~~
 
-被淘汰的记忆应保留 ID、来源事件、失效原因和时间，使“当时为什么这样答”仍可复盘；但 tombstone 不能保留已被要求删除的内容本体。
+淘汰时仅在合法保留范围内留下恢复或审计指针；删除后的 tombstone 也需最小化，ID、来源和时间可能仍是个人数据，不得默认保留。
 
 ### 7.14.6 怎么证明“忘得对”
 
@@ -1442,7 +1443,7 @@ tomb    deleted per policy, id + reason kept    ← 可审计，不可读内容
 
 ### 7.14.7 面试答题版
 
-> 我不会把记忆当成只增不减的日志。设计上先分四种动作：过期（`valid_to` 到期）、衰减（只降排序权重）、淘汰（迁移到冷层并留指针）、删除（合规动作，要覆盖索引、摘要、缓存）。再明确哪些内容不参与衰减：用户显式约束、权限、安全与合规规则、财务法律口径，它们只按有效期或显式更正结束。召回时先做权限与有效期过滤再排序；重要度用来源类型、scope、是否被决策引用等信号，而不是让模型给自己打分。最后用两组评测证明忘得对：该忘的没被召回，不该忘的仍能召回。
+> 我不会把记忆当成只增不减的日志。设计上先分五类机制：业务有效期（`valid_to` 到期）与保留期（`retain_until` 到期，按策略归档/删除）、衰减（只降排序权重）、淘汰（迁移到冷层并留指针）、删除（可以是常规保留或合规动作，要覆盖受约束的索引、摘要、缓存）。再明确哪些内容不参与衰减：用户显式约束、权限、安全与合规规则、财务法律口径，它们只按有效期或显式更正结束。召回时先做权限与有效期过滤再排序；重要度用来源类型、scope、是否被决策引用等信号，而不是让模型给自己打分。最后用两组评测证明忘得对：该忘的没被召回，不该忘的仍能召回。
 
 最短记忆：
 
@@ -1473,3 +1474,36 @@ Handbook corrections / synthesis：
 - 未采纳“结构化存储＋向量索引即完整长期记忆”：§7.2 的 Ledger + Views + Policy 仍是写入与审计边界。
 
 本节为手册工程综合，未新增供应商特定断言，也未做外部一手核对；面试口述版与追问整理见 [archive/interview/agent-memory-layering-interview.md](../../archive/interview/agent-memory-layering-interview.md)。处理记录见 [2026-10-21](../verification/2026-10-21-inbox-agent-memory.md)。
+
+## 7.15 LLM Wiki：预先组织知识，不替代原始证据
+
+LLM Wiki 将反复发生的文档理解工作移到写入侧：从来源提炼主题、概念、关系与摘要。RAG 则在读取侧寻找当前问题相关的证据。两者互补；Wiki 不必自动生成所有页面，也不等同于知识图谱数据库。
+
+建议采用 source → inbox → 提炼候选 → canonical review → 派生 Wiki/索引。每条候选记录 source_id、版本、定位、hash 和核验状态；冲突保留两方出处，不自动合并；源更新或删除必须使受影响页面失效，再重新提炼或在读时回查。
+
+本 Handbook 已有 canonical chapters、Concept Layer 与 inbox；因此应优先做可审查的增量更新，而非另建第二本知识库。制度日期、条件、数值等高精度知识以当前适用的原件为准。评价 Wiki 命中率之外，还要测试遗漏例外、过期事实、冲突及来源回查；计入每次更新的建设成本。
+
+**Source boundary:** 以上为 Handbook 工程综合与设计建议；厂商资料用于说明已公开机制，不是本项目实测或通用性能保证。
+
+- [Anthropic: Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+
+## 2026-12-24 primary-source review · verified corrections and scope
+
+### §7.10–7.11 记忆与 Wiki 实现
+
+Letta MemFS 新版根目录 Markdown 加载，system/ 属于旧布局；Mem0 自动 ADD 不自动消除矛盾，OSS 和 Platform 不等价。OKF v0.3 是可选知识格式不是 ACL 或强制行业标准。
+
+- [docs.letta.com — memfs](https://docs.letta.com/concepts/memfs)
+- [docs.mem0.ai — how-it-works](https://docs.mem0.ai/core-concepts/how-it-works)
+- [github.com — SPEC.md](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)
+
+### §7.13–7.14 缓存与保留
+
+缓存规则按模型/供应商版本验证，包括 GPT-6.2+ instructions、Claude 特定缓存倍率。业务 validity、存储 retain_until、衰减、淘汰、删除分开；tombstone 也可能包含个人资料，非强制保留。
+
+- [developers.openai.com — prompt-caching](https://developers.openai.com/api/docs/guides/prompt-caching)
+- [platform.claude.com — prompt-caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+- [github.com — context-management.mdx](https://github.com/headroomlabs-ai/headroom/blob/main/docs/content/docs/context-management.mdx)
+- [eur-lex.europa.eu — eng](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng)
+
+**Audit boundary:** 全章阅读/结构审阅与重点事实一手核对，非每项主张、所有旧引用或独立性能实验的认证。见 [全书核验记录](../verification/2026-12-24-primary-source-audit.md)。

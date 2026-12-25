@@ -394,7 +394,7 @@ top_p
 → truncate candidate probability mass
 ~~~
 
-一些 API（例如当前 OpenAI Responses API）建议通常调整其中一个，而不是同时随意调整两个；这是 provider guidance，不是概率论硬规则。
+一些 API 建议通常只调整其中之一；这是 provider guidance，不是概率论硬规则。支持情况取决于 model / reasoning effort；部分 reasoning 配置不接受自定义 temperature / top_p，需查 [OpenAI reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) 及 [deployment checklist](https://developers.openai.com/api/docs/guides/deployment-checklist)。
 
 ### Temperature = 0 不等于“不会幻觉”
 
@@ -887,9 +887,7 @@ Prompt baseline
 → Release gate
 ~~~
 
-当前 OpenAI SFT 文档给出的 provider-specific 经验是：某些任务可以从 50–100 个高质量 examples 开始看到改善，并建议先从约 50 个 well-crafted demonstrations 评估；这个数字只能作为某个平台 / 模型家族的经验起点，不是行业定律。
-
-而且该平台本身在 2026-10 已处于 winding-down 状态，所以 Handbook 不把其 availability 当作 durable architecture rule。
+历史 OpenAI SFT 指南曾给出少量高质量样本起步的经验；不要将其当作固定样本数或当前平台可用性。**2026-12-15 起 OpenAI self-serve fine-tuning API/dashboard 已停止服务**；已有微调模型只能在其基础模型停止服务前继续推理。通用 SFT、PEFT、LoRA 技术仍然有效，当前训练平台需另外选型。见 [OpenAI deprecations](https://developers.openai.com/api/docs/deprecations) 和 [model optimization](https://developers.openai.com/api/docs/guides/model-optimization)。
 
 > **Fine-tuning data quality and task coverage matter more than memorizing a universal sample-count threshold.**
 
@@ -999,7 +997,7 @@ Prompt-only JSON
 → business validation
 ~~~
 
-当前 OpenAI Structured Outputs 在支持的 API / schema subset 上可以通过 strict: true 约束输出遵循 supplied JSON Schema；当前官方文档也明确区分 JSON Mode 与 Structured Outputs：
+OpenAI Structured Outputs 的 strict: true 约束支持的模型/API 与 JSON Schema 子集下正常完成、非拒答的结构化输出。处理 refusal、incomplete（长度或过滤）和 API error 后才能解析；JSON mode 不保证 schema 或未完成输出是完整 JSON。见 [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)。
 
 ~~~text
 JSON Mode
@@ -1188,7 +1186,7 @@ stable long reference prefix
 dynamic user / retrieval content later
 ~~~
 
-更容易形成 reusable prefix。
+更容易形成 reusable prefix。**API 特定例外：GPT-6.2+ Responses 顶层 instructions 位于 input 之后且单独计入非缓存输入；将稳定 developer message 放在 input 开头，而非假定 top-level instructions 必定是可缓存前缀。** 以 [OpenAI Prompt Caching](https://developers.openai.com/api/docs/guides/prompt-caching) 和 [diagnostics](https://developers.openai.com/api/docs/guides/prompt-caching/diagnostics) 为准；缓存期限不是数据删除保证。
 
 需要区分：
 
@@ -1766,12 +1764,13 @@ Primary / first-party or original research sources:
 ~~~~python
 import math
 def logsumexp(values):
-    if not values:
-        raise ValueError("empty logits")
+    values = tuple(values)
+    if not values or not all(math.isfinite(v) for v in values):
+        raise ValueError("Expected finite nonempty logits")
     m = max(values)
     return m + math.log(sum(math.exp(v - m) for v in values))
 ~~~~
-对多个类使用 logits 输入 PyTorch CrossEntropyLoss；二分类以 logits 输入 BCEWithLogitsLoss，而不是先 sigmoid 再不稳定地计算两个 log。PyTorch 文档明确指出后者组合使用了 log-sum-exp 技巧。**困惑度下降 ≠ grounded RAG 成功率必然上升**。
+上述教学示例只接受非空有限 logits；遮罩及全遮罩行需独立约定，生产优先使用 [SciPy logsumexp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.logsumexp.html) 或框架稳定算子。对多个类使用 logits 输入 PyTorch CrossEntropyLoss；二分类以 logits 输入 BCEWithLogitsLoss，而不是先 sigmoid 再不稳定地计算两个 log。PyTorch 文档明确指出后者组合使用了 log-sum-exp 技巧。**困惑度下降 ≠ grounded RAG 成功率必然上升**。
 
 ### 1.22.4 Q27 · Neural Network Basics, Activation Functions, Loss Functions, Batch vs Layer Normalization
 
@@ -1924,3 +1923,35 @@ Run task-level quality, latency, cost, and policy eval
 - [Meta AI：Large Concept Models](https://ai.meta.com/research/publications/large-concept-models-language-modeling-in-a-sentence-representation-space/) — 支持 LCM 实验的句子级 SONAR 定义，**不支持**将 LCM 等同知识图谱。
 - Cross-chapter：CH07 管 Context 分配；CH08 管 HLM 式工作流与工具权限；CH09 管任务级选型指标；CH10 管模型 serving。
 - **不能推断**某一标签天然更准确、更便宜或更安全。模型结构、训练能力和系统控制必须分别测试。
+
+## 2026-12-24 primary-source review · verified corrections and scope
+
+### §1.1–1.6 模型原理
+
+Transformer、RoPE 与原始 dense FlashAttention 分别有原始研究依据；长输入也影响 decode KV 读取。推理时长与首个用户可见输出不是同一指标。
+
+- [arxiv.org — 1706.03762](https://arxiv.org/abs/1706.03762)
+- [arxiv.org — 2104.09864](https://arxiv.org/abs/2104.09864)
+- [arxiv.org — 2205.14135](https://arxiv.org/abs/2205.14135)
+- [arxiv.org — 2307.03172](https://arxiv.org/abs/2307.03172)
+- [arxiv.org — 2211.17192](https://arxiv.org/abs/2211.17192)
+
+### §1.7–1.13 API 与适配
+
+OpenAI 自助微调于 2026-12-15 退役，并非 SFT/LoRA 方法过时。Structured Outputs 仅约束正常完成的支持 schema 输出；GPT-6.2+ 顶层 instructions 位于 input 之后且单独计费为未缓存输入，应按实际模型验证。
+
+- [developers.openai.com — deprecations](https://developers.openai.com/api/docs/deprecations)
+- [developers.openai.com — structured-outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+- [developers.openai.com — prompt-caching](https://developers.openai.com/api/docs/guides/prompt-caching)
+- [arxiv.org — 2106.09685](https://arxiv.org/abs/2106.09685)
+- [arxiv.org — 2305.14314](https://arxiv.org/abs/2305.14314)
+
+### §1.23 Q59 Persistent Reasoning
+
+2026-12-11 GPT-6.3 Astra Persistent Reasoning beta 为 test-time compute 的实例，最长 24 小时预算包含等待；非完成保证，Responses API 的能力不等于 Codex 客户端开放。
+
+- [developers.openai.com — persistent-reasoning](https://developers.openai.com/api/docs/guides/persistent-reasoning)
+- [developers.openai.com — changelog](https://developers.openai.com/api/docs/changelog)
+- [proceedings.mlr.press — setlur25a.html](https://proceedings.mlr.press/v267/setlur25a.html)
+
+**Audit boundary:** 全章阅读/结构审阅与重点事实一手核对，非每项主张、所有旧引用或独立性能实验的认证。见 [全书核验记录](../verification/2026-12-24-primary-source-audit.md)。

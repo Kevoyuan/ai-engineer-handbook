@@ -122,9 +122,12 @@ class OrderStore:
                    event_time_utc, ingested_at_utc
               FROM events
              WHERE tenant_id = ? AND order_id = ?
-             ORDER BY event_time_utc ASC, source ASC, source_event_id ASC
         """, (actor.tenant_id, order_id)).fetchall()
-        return [dict(row) for row in rows]
+        # UTC timestamps may use different fractional precision or Z/+00:00.
+        # Sort by parsed instants, not SQLite TEXT collation.
+        return sorted((dict(row) for row in rows),
+                      key=lambda row: (valid_utc(row["event_time_utc"]),
+                                       row["source"], row["source_event_id"]))
 
 
 def investigate(store: OrderStore, actor: TrustedActor, order_id: str) -> dict:

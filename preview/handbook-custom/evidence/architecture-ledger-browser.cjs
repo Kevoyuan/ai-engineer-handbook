@@ -44,7 +44,12 @@ async function rectangleChecks(page, selector, width, label) {
 async function visit(page, chapter, selector) {
   await page.goto(base + "/#read/" + chapter, { waitUntil: "domcontentloaded" });
   await page.locator(".canonical-content " + selector).waitFor({ state: "visible", timeout: 45000 });
+  // Canonical HTML can arrive before lazy teaching portals above the target.
+  // Wait for the chapter's actual lesson mount before measuring or scrolling.
+  await page.locator("#concept-demo").waitFor({ state: "visible", timeout: 45000 });
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
 async function capture(page, spec, cfg) {

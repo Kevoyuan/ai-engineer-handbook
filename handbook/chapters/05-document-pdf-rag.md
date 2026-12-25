@@ -33,7 +33,7 @@ Hard Requirement 2: Layered Evaluation Loop
 
 ### Mixed text-image PDF
 
-需要 Layout Parser + image/chart extraction + vision-language understanding。图像不应只被标记为 `image`；应生成可检索的结构化语义，并保留与原始图、caption、page、section 的关系。
+依据页面及任务选择版面解析、图片/图表提取或视觉模型；普通文本问答不必默认运行 VLM。生成的视觉描述是衍生证据；关键结论回查源图、表格或原页，并保留 caption、page、section 及来源定位。视觉页检索是一种可选实现，见 [ColPali](https://arxiv.org/abs/2407.01449)，[Docling technical report](https://arxiv.org/abs/2408.09869)。
 
 > **Choose the extraction method by document and page type; do not force every PDF through one parser.**
 
@@ -251,3 +251,24 @@ Source: https://aiengineering.beehiiv.com/p/hands-on-build-a-grounded-document-a
 OCR 字段支持依引擎而异；未知 confidence 不能伪造。Chunk 大小对 Recall 与 Precision 要分别评测。解析质量约束文本索引；重新读取原始页面/图像可以提供补救路径。原有 newsletter 实例全文本次未能取得。
 
 核对依据：[Docling](https://docling-project.github.io/docling/)。完整范围、逐节结论与未验证项见 [本次审计](../verification/2026-09-28.md)。
+
+## 2026-12-24 primary-source review · verified corrections and scope
+
+### §5.1–5.3 文档与视觉检索
+
+图文混合不必默认运行 VLM，视觉描述仅为衍生证据；保留原始页、版本、bbox 的坐标基准和旋转、来源指针。OCR confidence 不跨引擎直接比较；上下文增强文本不替代来源。
+
+- [arxiv.org — 2408.09869](https://arxiv.org/abs/2408.09869)
+- [arxiv.org — 2407.01449](https://arxiv.org/abs/2407.01449)
+- [pymupdf.readthedocs.io — app1.html](https://pymupdf.readthedocs.io/en/latest/app1.html)
+- [docling-project.github.io — reference](https://docling-project.github.io/docling/concepts/docling_document/)
+- [www.anthropic.com — contextual-retrieval](https://www.anthropic.com/research/contextual-retrieval)
+
+### §5.4–5.8 工具与证据
+
+只读重试需要有界重放与来源版本；有副作用的工具需要幂等/对账。合理拒答仍可能未完成任务，单独衡量错误拒答和证据支持。
+
+- [www.rfc-editor.org — rfc9110.html#section-9.2.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)
+- [aclanthology.org — reference](https://aclanthology.org/2023.emnlp-main.398/)
+
+**Audit boundary:** 全章阅读/结构审阅与重点事实一手核对，非每项主张、所有旧引用或独立性能实验的认证。见 [全书核验记录](../verification/2026-12-24-primary-source-audit.md)。

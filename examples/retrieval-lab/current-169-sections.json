@@ -1,0 +1,819 @@
+{
+  "scope": "section retrieval only; no model, vectors, answer judging or token billing",
+  "index_sha256": "f0423a63bea8133cfd3c3f88b487050e92cf2e8166a8fb69bb5c543befbe4871",
+  "cases_sha256": "00589c9ee826790d103dec8ae7a87b33bd922fe77902c836e50154562721d03f",
+  "sections": 169,
+  "questions": 24,
+  "warm_repeats": 10,
+  "index_load_and_build_ms": 43.981584,
+  "methods": {
+    "grep": {
+      "hit_at_1": 0.2916666666666667,
+      "hit_at_5": 0.3333333333333333,
+      "mrr_at_5": 0.3055555555555555,
+      "median_query_ms": 1.746396,
+      "p95_query_ms": 1.886083,
+      "mean_context_chars": 2821.5416666666665,
+      "details": [
+        {
+          "id": "Q01",
+          "query": "Permission-Aware RAG",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/02-enterprise-retrieval/fde-verified-permission-rag-title",
+            "#read/12-fde-customer-delivery/fde-readiness-audit-08-title"
+          ],
+          "context_chars": 19335
+        },
+        {
+          "id": "Q02",
+          "query": "What happens when search retrieves material the employee may not access?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q03",
+          "query": "How can we supply evidence with fewer prompt tokens?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q04",
+          "query": "Can an older document still be the policy in force?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q05",
+          "query": "How do I select the right data path for a question?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q06",
+          "query": "Logistic Regression",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/03-hybrid-retrieval-query-routing/section-3"
+          ],
+          "context_chars": 1577
+        },
+        {
+          "id": "Q07",
+          "query": "RRF(d)",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/03-hybrid-retrieval-query-routing/section-4"
+          ],
+          "context_chars": 962
+        },
+        {
+          "id": "Q08",
+          "query": "What should happen if the first search has no trustworthy results?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q09",
+          "query": "How does a search resolve what it or the second one refers to?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q10",
+          "query": "HyDE",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/03-hybrid-retrieval-query-routing/fde-stage07-query-title",
+            "#read/03-hybrid-retrieval-query-routing/primary-source-review-03-title",
+            "#read/12-fde-customer-delivery/fde-readiness-audit-08-title"
+          ],
+          "context_chars": 18852
+        },
+        {
+          "id": "Q11",
+          "query": "What is the difference between independent encoding and joint query passage ranking?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q12",
+          "query": "Should a spending constraint persist into another session?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q13",
+          "query": "Enterprise Knowledge Context",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/07-memory-context-engineering/enterprise-knowledge-context-title"
+          ],
+          "context_chars": 1075
+        },
+        {
+          "id": "Q14",
+          "query": "prefix caching",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/07-memory-context-engineering/context-budget-cache-title",
+            "#read/07-memory-context-engineering/validated-context-optimization-title",
+            "#read/10-serving-deployment-ai-platform/section-1",
+            "#read/10-serving-deployment-ai-platform/section-3",
+            "#read/10-serving-deployment-ai-platform/section-4"
+          ],
+          "context_chars": 5829
+        },
+        {
+          "id": "Q15",
+          "query": "When is forgetting different from deleting a record?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q16",
+          "query": "Loop vs Graph",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/08-agent-orchestration/loop-vs-graph-title",
+            "#read/08-agent-orchestration/interactive-1",
+            "#read/09-reliability-evaluation-observability/cost-per-successful-task-title",
+            "#read/09-reliability-evaluation-observability/interactive-1"
+          ],
+          "context_chars": 16388
+        },
+        {
+          "id": "Q17",
+          "query": "How can a runtime remain simple and understandable to its model?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q18",
+          "query": "How should workers transfer only verified artifacts to the next stage?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q19",
+          "query": "What happens to child work when a parent run stops?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q20",
+          "query": "Why can a cheaper model cost more for completed tasks?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q21",
+          "query": "怎么判断历史规定是否仍然有效？",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q22",
+          "query": "多轮对话中如何消除指代歧义",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q23",
+          "query": "如何保存跨会话的长期约束",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q24",
+          "query": "Prefix Cache",
+          "kind": "exact",
+          "rank": 3,
+          "retrieved": [
+            "#read/01-model-api-context-foundations/latency-cache",
+            "#read/01-model-api-context-foundations/interview-boundary",
+            "#read/07-memory-context-engineering/context-budget-cache-title",
+            "#read/07-memory-context-engineering/context-budget-guardrails-title",
+            "#read/10-serving-deployment-ai-platform/section-1"
+          ],
+          "context_chars": 3699
+        }
+      ]
+    },
+    "literal": {
+      "hit_at_1": 0.2916666666666667,
+      "hit_at_5": 0.3333333333333333,
+      "mrr_at_5": 0.3125,
+      "median_query_ms": 2.019042,
+      "p95_query_ms": 2.212084,
+      "mean_context_chars": 2905.9166666666665,
+      "details": [
+        {
+          "id": "Q01",
+          "query": "Permission-Aware RAG",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/02-enterprise-retrieval/fde-verified-permission-rag-title",
+            "#read/12-fde-customer-delivery/fde-readiness-audit-08-title"
+          ],
+          "context_chars": 19335
+        },
+        {
+          "id": "Q02",
+          "query": "What happens when search retrieves material the employee may not access?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q03",
+          "query": "How can we supply evidence with fewer prompt tokens?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q04",
+          "query": "Can an older document still be the policy in force?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q05",
+          "query": "How do I select the right data path for a question?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q06",
+          "query": "Logistic Regression",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/03-hybrid-retrieval-query-routing/section-3"
+          ],
+          "context_chars": 1577
+        },
+        {
+          "id": "Q07",
+          "query": "RRF(d)",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/03-hybrid-retrieval-query-routing/section-4"
+          ],
+          "context_chars": 962
+        },
+        {
+          "id": "Q08",
+          "query": "What should happen if the first search has no trustworthy results?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q09",
+          "query": "How does a search resolve what it or the second one refers to?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q10",
+          "query": "HyDE",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/03-hybrid-retrieval-query-routing/fde-stage07-query-title",
+            "#read/03-hybrid-retrieval-query-routing/primary-source-review-03-title",
+            "#read/12-fde-customer-delivery/fde-readiness-audit-08-title"
+          ],
+          "context_chars": 18852
+        },
+        {
+          "id": "Q11",
+          "query": "What is the difference between independent encoding and joint query passage ranking?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q12",
+          "query": "Should a spending constraint persist into another session?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q13",
+          "query": "Enterprise Knowledge Context",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/07-memory-context-engineering/enterprise-knowledge-context-title"
+          ],
+          "context_chars": 1075
+        },
+        {
+          "id": "Q14",
+          "query": "prefix caching",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/07-memory-context-engineering/context-budget-cache-title",
+            "#read/10-serving-deployment-ai-platform/section-8",
+            "#read/10-serving-deployment-ai-platform/section-3",
+            "#read/10-serving-deployment-ai-platform/section-4",
+            "#read/10-serving-deployment-ai-platform/primary-source-review-10-title"
+          ],
+          "context_chars": 6029
+        },
+        {
+          "id": "Q15",
+          "query": "When is forgetting different from deleting a record?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q16",
+          "query": "Loop vs Graph",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/08-agent-orchestration/loop-vs-graph-title",
+            "#read/08-agent-orchestration/interactive-1",
+            "#read/09-reliability-evaluation-observability/cost-per-successful-task-title",
+            "#read/09-reliability-evaluation-observability/interactive-1"
+          ],
+          "context_chars": 16388
+        },
+        {
+          "id": "Q17",
+          "query": "How can a runtime remain simple and understandable to its model?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q18",
+          "query": "How should workers transfer only verified artifacts to the next stage?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q19",
+          "query": "What happens to child work when a parent run stops?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q20",
+          "query": "Why can a cheaper model cost more for completed tasks?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q21",
+          "query": "怎么判断历史规定是否仍然有效？",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q22",
+          "query": "多轮对话中如何消除指代歧义",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q23",
+          "query": "如何保存跨会话的长期约束",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [],
+          "context_chars": 0
+        },
+        {
+          "id": "Q24",
+          "query": "Prefix Cache",
+          "kind": "exact",
+          "rank": 2,
+          "retrieved": [
+            "#read/10-serving-deployment-ai-platform/section-4",
+            "#read/07-memory-context-engineering/context-budget-cache-title",
+            "#read/10-serving-deployment-ai-platform/section-1",
+            "#read/01-model-api-context-foundations/latency-cache",
+            "#read/10-serving-deployment-ai-platform/production-agent-multitenancy-title"
+          ],
+          "context_chars": 5524
+        }
+      ]
+    },
+    "bm25": {
+      "hit_at_1": 0.7083333333333334,
+      "hit_at_5": 0.9166666666666666,
+      "mrr_at_5": 0.7999999999999999,
+      "median_query_ms": 0.140354,
+      "p95_query_ms": 0.245875,
+      "mean_context_chars": 12880.833333333334,
+      "details": [
+        {
+          "id": "Q01",
+          "query": "Permission-Aware RAG",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/02-enterprise-retrieval/fde-verified-permission-rag-title",
+            "#read/09-reliability-evaluation-observability/section-2",
+            "#read/09-reliability-evaluation-observability/section-8",
+            "#read/01-model-api-context-foundations/adaptation",
+            "#read/11-data-sql-engineering/data-plane"
+          ],
+          "context_chars": 6420
+        },
+        {
+          "id": "Q02",
+          "query": "What happens when search retrieves material the employee may not access?",
+          "kind": "semantic",
+          "rank": 1,
+          "retrieved": [
+            "#read/02-enterprise-retrieval/fde-verified-permission-rag-title",
+            "#read/11-data-sql-engineering/fde-stage07-data-title",
+            "#read/09-reliability-evaluation-observability/section-16",
+            "#read/03-hybrid-retrieval-query-routing/agentic-retrieval-budget-title",
+            "#read/06-skills-routing/section-2"
+          ],
+          "context_chars": 10393
+        },
+        {
+          "id": "Q03",
+          "query": "How can we supply evidence with fewer prompt tokens?",
+          "kind": "semantic",
+          "rank": 2,
+          "retrieved": [
+            "#read/01-model-api-context-foundations/latency-cache",
+            "#read/02-enterprise-retrieval/enterprise-indexing-before-tokens-title",
+            "#read/07-memory-context-engineering/validated-context-optimization-title",
+            "#read/07-memory-context-engineering/context-budget-cache-title",
+            "#read/09-reliability-evaluation-observability/interactive-1"
+          ],
+          "context_chars": 11276
+        },
+        {
+          "id": "Q04",
+          "query": "Can an older document still be the policy in force?",
+          "kind": "semantic",
+          "rank": 2,
+          "retrieved": [
+            "#read/05-document-pdf-rag/section-1",
+            "#read/02-enterprise-retrieval/rag-temporal-validity-title",
+            "#read/10-serving-deployment-ai-platform/production-agent-multitenancy-title",
+            "#read/05-document-pdf-rag/section-5",
+            "#read/05-document-pdf-rag/section-6"
+          ],
+          "context_chars": 10815
+        },
+        {
+          "id": "Q05",
+          "query": "How do I select the right data path for a question?",
+          "kind": "semantic",
+          "rank": 2,
+          "retrieved": [
+            "#read/03-hybrid-retrieval-query-routing/section-5",
+            "#read/03-hybrid-retrieval-query-routing/section-2",
+            "#read/09-reliability-evaluation-observability/section-7",
+            "#read/03-hybrid-retrieval-query-routing/agentic-retrieval-budget-title",
+            "#read/10-serving-deployment-ai-platform/fde-system-design-02-title"
+          ],
+          "context_chars": 21394
+        },
+        {
+          "id": "Q06",
+          "query": "Logistic Regression",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/03-hybrid-retrieval-query-routing/section-3",
+            "#read/09-reliability-evaluation-observability/agent-experience-learning-title",
+            "#read/09-reliability-evaluation-observability/section-4",
+            "#read/09-reliability-evaluation-observability/section-22",
+            "#read/09-reliability-evaluation-observability/section-15"
+          ],
+          "context_chars": 10404
+        },
+        {
+          "id": "Q07",
+          "query": "RRF(d)",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/03-hybrid-retrieval-query-routing/section-4",
+            "#read/03-hybrid-retrieval-query-routing/section-1",
+            "#read/03-hybrid-retrieval-query-routing/primary-source-review-03-title",
+            "#read/12-fde-customer-delivery/fde-order-failure",
+            "#read/01-model-api-context-foundations/transformer"
+          ],
+          "context_chars": 5008
+        },
+        {
+          "id": "Q08",
+          "query": "What should happen if the first search has no trustworthy results?",
+          "kind": "semantic",
+          "rank": null,
+          "retrieved": [
+            "#read/08-agent-orchestration/agent-cancellation-steering-title",
+            "#read/07-memory-context-engineering/cross-session-memory-title",
+            "#read/06-skills-routing/section-2",
+            "#read/03-hybrid-retrieval-query-routing/section-2",
+            "#read/03-hybrid-retrieval-query-routing/agentic-retrieval-budget-title"
+          ],
+          "context_chars": 16221
+        },
+        {
+          "id": "Q09",
+          "query": "How does a search resolve what it or the second one refers to?",
+          "kind": "semantic",
+          "rank": 1,
+          "retrieved": [
+            "#read/03-hybrid-retrieval-query-routing/conversational-rag-title",
+            "#read/09-reliability-evaluation-observability/interactive-1",
+            "#read/09-reliability-evaluation-observability/cost-per-successful-task-title",
+            "#read/09-reliability-evaluation-observability/monitoring-capstone-title",
+            "#read/09-reliability-evaluation-observability/observability-durable-evals-title"
+          ],
+          "context_chars": 18485
+        },
+        {
+          "id": "Q10",
+          "query": "HyDE",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/03-hybrid-retrieval-query-routing/fde-stage07-query-title",
+            "#read/03-hybrid-retrieval-query-routing/primary-source-review-03-title",
+            "#read/12-fde-customer-delivery/fde-readiness-audit-08-title"
+          ],
+          "context_chars": 18852
+        },
+        {
+          "id": "Q11",
+          "query": "What is the difference between independent encoding and joint query passage ranking?",
+          "kind": "semantic",
+          "rank": 1,
+          "retrieved": [
+            "#read/03-hybrid-retrieval-query-routing/rerank-boundaries-title",
+            "#read/03-hybrid-retrieval-query-routing/fde-stage07-query-title",
+            "#read/02-enterprise-retrieval/primary-source-review-02-title",
+            "#read/07-memory-context-engineering/memory-retention-title",
+            "#read/02-enterprise-retrieval/fde-stage07-retrieval-title"
+          ],
+          "context_chars": 9357
+        },
+        {
+          "id": "Q12",
+          "query": "Should a spending constraint persist into another session?",
+          "kind": "semantic",
+          "rank": 1,
+          "retrieved": [
+            "#read/07-memory-context-engineering/cross-session-memory-title",
+            "#read/08-agent-orchestration/effective-agent-harness-aci-title",
+            "#read/03-hybrid-retrieval-query-routing/conversational-rag-title",
+            "#read/08-agent-orchestration/agent-cancellation-steering-title",
+            "#read/09-reliability-evaluation-observability/agent-experience-learning-title"
+          ],
+          "context_chars": 17226
+        },
+        {
+          "id": "Q13",
+          "query": "Enterprise Knowledge Context",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/07-memory-context-engineering/enterprise-knowledge-context-title",
+            "#read/11-data-sql-engineering/primary-source-review-11-title",
+            "#read/03-hybrid-retrieval-query-routing/section-2",
+            "#read/02-enterprise-retrieval/retrieval-without-vectors-title",
+            "#read/09-reliability-evaluation-observability/section-8"
+          ],
+          "context_chars": 7959
+        },
+        {
+          "id": "Q14",
+          "query": "prefix caching",
+          "kind": "exact",
+          "rank": 5,
+          "retrieved": [
+            "#read/10-serving-deployment-ai-platform/section-4",
+            "#read/10-serving-deployment-ai-platform/section-8",
+            "#read/10-serving-deployment-ai-platform/section-3",
+            "#read/01-model-api-context-foundations/latency-cache",
+            "#read/07-memory-context-engineering/context-budget-cache-title"
+          ],
+          "context_chars": 5797
+        },
+        {
+          "id": "Q15",
+          "query": "When is forgetting different from deleting a record?",
+          "kind": "semantic",
+          "rank": 1,
+          "retrieved": [
+            "#read/07-memory-context-engineering/memory-retention-title",
+            "#read/07-memory-context-engineering/context-budget-cache-title",
+            "#read/01-model-api-context-foundations/fde-ml-foundations-05-title",
+            "#read/09-reliability-evaluation-observability/agent-experience-learning-title",
+            "#read/08-agent-orchestration/loop-vs-graph-title"
+          ],
+          "context_chars": 15086
+        },
+        {
+          "id": "Q16",
+          "query": "Loop vs Graph",
+          "kind": "exact",
+          "rank": 1,
+          "retrieved": [
+            "#read/08-agent-orchestration/loop-vs-graph-title",
+            "#read/08-agent-orchestration/interactive-1",
+            "#read/08-agent-orchestration/agent-architecture-selection-title",
+            "#read/08-agent-orchestration/langchain-vs-langgraph-title",
+            "#read/02-enterprise-retrieval/comparison"
+          ],
+          "context_chars": 13475
+        },
+        {
+          "id": "Q17",
+          "query": "How can a runtime remain simple and understandable to its model?",
+          "kind": "semantic",
+          "rank": 1,
+          "retrieved": [
+            "#read/08-agent-orchestration/effective-agent-harness-aci-title",
+            "#read/08-agent-orchestration/agent-cancellation-steering-title",
+            "#read/06-skills-routing/system-one-jev-title",
+            "#read/08-agent-orchestration/section-7",
+            "#read/09-reliability-evaluation-observability/observability-durable-evals-title"
+          ],
+          "context_chars": 23050
+        },
+        {
+          "id": "Q18",
+          "query": "How should workers transfer only verified artifacts to the next stage?",
+          "kind": "semantic",
+          "rank": 1,
+          "retrieved": [
+            "#read/08-agent-orchestration/long-running-multi-agent-handoff-title",
+            "#read/05-document-pdf-rag/section-6",
+            "#read/08-agent-orchestration/section-7",
+            "#read/08-agent-orchestration/effective-agent-harness-aci-title",
+            "#read/08-agent-orchestration/agent-cancellation-steering-title"
+          ],
+          "context_chars": 20172
+        },
+        {
+          "id": "Q19",
+          "query": "What happens to child work when a parent run stops?",
+          "kind": "semantic",
+          "rank": 1,
+          "retrieved": [
+            "#read/08-agent-orchestration/agent-cancellation-steering-title",
+            "#read/09-reliability-evaluation-observability/monitoring-capstone-title",
+            "#read/08-agent-orchestration/section-7",
+            "#read/09-reliability-evaluation-observability/sentiment-ab-monitoring-title",
+            "#read/03-hybrid-retrieval-query-routing/section-2"
+          ],
+          "context_chars": 17341
+        },
+        {
+          "id": "Q20",
+          "query": "Why can a cheaper model cost more for completed tasks?",
+          "kind": "semantic",
+          "rank": 1,
+          "retrieved": [
+            "#read/09-reliability-evaluation-observability/cost-per-successful-task-title",
+            "#read/10-serving-deployment-ai-platform/fde-system-design-02-title",
+            "#read/09-reliability-evaluation-observability/interactive-1",
+            "#read/08-agent-orchestration/task-list-state-title",
+            "#read/08-agent-orchestration/agent-cancellation-steering-title"
+          ],
+          "context_chars": 20677
+        },
+        {
+          "id": "Q21",
+          "query": "怎么判断历史规定是否仍然有效？",
+          "kind": "semantic",
+          "rank": 2,
+          "retrieved": [
+            "#read/07-memory-context-engineering/memory-retention-title",
+            "#read/02-enterprise-retrieval/rag-temporal-validity-title",
+            "#read/11-data-sql-engineering/fde-databricks-03-title",
+            "#read/06-skills-routing/system-one-jev-title",
+            "#read/07-memory-context-engineering/cross-session-memory-title"
+          ],
+          "context_chars": 9378
+        },
+        {
+          "id": "Q22",
+          "query": "多轮对话中如何消除指代歧义",
+          "kind": "semantic",
+          "rank": 1,
+          "retrieved": [
+            "#read/03-hybrid-retrieval-query-routing/conversational-rag-title",
+            "#read/03-hybrid-retrieval-query-routing/primary-source-review-03-title",
+            "#read/09-reliability-evaluation-observability/sentiment-ab-monitoring-title",
+            "#read/08-agent-orchestration/effective-agent-harness-aci-title",
+            "#read/09-reliability-evaluation-observability/monitoring-capstone-title"
+          ],
+          "context_chars": 8723
+        },
+        {
+          "id": "Q23",
+          "query": "如何保存跨会话的长期约束",
+          "kind": "semantic",
+          "rank": 1,
+          "retrieved": [
+            "#read/07-memory-context-engineering/cross-session-memory-title",
+            "#read/09-reliability-evaluation-observability/monitoring-capstone-title",
+            "#read/08-agent-orchestration/agent-project-lifecycle-title",
+            "#read/08-agent-orchestration/section-7",
+            "#read/02-enterprise-retrieval/rag-temporal-validity-title"
+          ],
+          "context_chars": 9466
+        },
+        {
+          "id": "Q24",
+          "query": "Prefix Cache",
+          "kind": "exact",
+          "rank": null,
+          "retrieved": [
+            "#read/10-serving-deployment-ai-platform/section-4",
+            "#read/10-serving-deployment-ai-platform/section-8",
+            "#read/10-serving-deployment-ai-platform/section-6",
+            "#read/01-model-api-context-foundations/latency-cache",
+            "#read/10-serving-deployment-ai-platform/section-1"
+          ],
+          "context_chars": 2165
+        }
+      ]
+    }
+  }
+}

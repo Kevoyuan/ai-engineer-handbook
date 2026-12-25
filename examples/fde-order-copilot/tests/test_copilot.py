@@ -83,6 +83,14 @@ class CopilotTest(unittest.TestCase):
                                 "2026-10-07T10:16:00Z"))
         self.assertEqual(investigate(self.store, self.a, "99")["status"], "CONSISTENT")
 
+    def test_timeline_orders_parsed_utc_not_text_spellings(self):
+        self.store.ingest(event("tenant-a", "warehouse", "first", "99", 1,
+                                "HANDED_OFF", "2026-10-07T10:00:00Z"))
+        self.store.ingest(event("tenant-a", "carrier", "second", "99", 2,
+                                "DELIVERED", "2026-10-07T10:00:00.1+00:00"))
+        timeline = self.store.authorized_timeline(self.a, "99")
+        self.assertEqual([x["source_event_id"] for x in timeline], ["first", "second"])
+
     def test_missing_handoff_or_delivery_requires_abstention(self):
         self.store.ingest(event("tenant-a", "carrier", "only-del", "99", 1,
                                 "DELIVERED", "2026-10-07T12:00:00Z"))
