@@ -168,3 +168,48 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* CH11: the event moves through explicit layer boundaries. A blocked
+   transition uses a dashed connector and never looks like a successful path. */
+.chapter-body .v2-data-guide {
+  --layer-bronze:#9a591e;
+  --layer-silver:#526b8b;
+  --layer-gold:#967008;
+  --layer-read:#00776a;
+}
+.dark .chapter-body .v2-data-guide {
+  --layer-bronze:#e0ac80;
+  --layer-silver:#a8c1e3;
+  --layer-gold:#e7c56e;
+  --layer-read:#69d5bc;
+}
+.chapter-body .v2-data-pipeline {
+  margin:1rem 0 0;
+  padding:0;
+  list-style:none;
+  display:grid;gap:0;min-width:0;
+}
+.chapter-body .v2-data-pipeline > li {list-style:none;padding:0;margin:0;}
+.chapter-body .v2-pipeline-node {
+  --layer:var(--layer-bronze);
+  background:color-mix(in srgb,var(--layer) 7%,var(--page));
+  border:1px solid var(--layer);border-radius:.55rem;padding:.65rem .8rem;min-width:0;
+}
+.chapter-body .v2-pipeline-node[data-layer="1"] {--layer:var(--layer-silver);}
+.chapter-body .v2-pipeline-node[data-layer="2"] {--layer:var(--layer-gold);}
+.chapter-body .v2-pipeline-node[data-layer="3"] {--layer:var(--layer-read);}
+.chapter-body .v2-pipeline-node[data-state="hold"] {border-color:var(--hairline);background:var(--plate);}
+.chapter-body .v2-pipeline-node[data-state="stop"] {border-style:dashed;}
+.chapter-body .v2-pipeline-head {display:flex;align-items:center;gap:.6rem;}
+.chapter-body .v2-pipeline-head svg {width:2rem;height:2rem;flex:none;stroke:var(--layer);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:color-mix(in srgb,var(--layer) 15%,var(--page));}
+.chapter-body .v2-pipeline-head > div {display:grid;gap:.12rem;min-width:0;}
+.chapter-body .v2-pipeline-head small {font:.65rem var(--font-mono);color:var(--muted-foreground);}
+.chapter-body .v2-pipeline-head strong {font:650 .95rem/1.3 var(--font-sans);color:var(--layer);}
+.chapter-body .v2-pipeline-state {margin-left:auto;font:600 .75rem/1.4 var(--font-sans);padding:.2rem .4rem;white-space:nowrap;background:var(--page);border:1px solid var(--hairline);border-radius:.3rem;color:var(--foreground);}
+.chapter-body .v2-pipeline-copy {display:grid;gap:.15rem;margin-top:.4rem;font-size:.8125rem;line-height:1.55;}
+.chapter-body .v2-pipeline-copy span {font-size:.78rem;color:var(--muted-foreground);}
+.chapter-body .v2-pipeline-edge {display:grid;place-items:center;color:var(--signal-ink);height:1.5rem;}
+.chapter-body .v2-pipeline-edge svg {height:1.35rem;width:1rem;}
+.chapter-body .v2-pipeline-edge[data-active="false"] {color:var(--muted-foreground);}
+.chapter-body .v2-pipeline-edge[data-active="false"] svg path {stroke-dasharray:2 3;}
+.chapter-body .v2-data-guide .v2-insight {border-top:0;background:var(--page);border:1px solid var(--hairline);border-radius:.4rem;padding:.8rem;margin-top:.9rem;}

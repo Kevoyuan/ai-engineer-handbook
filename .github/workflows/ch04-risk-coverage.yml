@@ -27,6 +27,7 @@ on:
       - "preview/handbook-custom/src/query-route-lab.tsx"
       - "preview/handbook-custom/src/agent-retry-lab.tsx"
       - "preview/handbook-custom/src/multi-agent-runtime*"
+      - "preview/handbook-custom/src/multi-agent-topology.tsx"
       - "preview/handbook-custom/evidence/multi-agent-runtime*"
       - "web/chapters/08-agent-orchestration/index.html"
       - "handbook/chapters/08-agent-orchestration.md"

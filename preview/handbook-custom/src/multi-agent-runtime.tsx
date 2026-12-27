@@ -6,6 +6,7 @@ import {captureReaderPortalPosition,restoreReaderPortalPosition,type ReaderPorta
 import {runtimeModes,runtimeFrames,poolAt,estimateDelegation,type RuntimeMode,type LaneState,type Copy} from "./multi-agent-runtime-model";
 import "./teaching-experiments.css";
 import "./multi-agent-runtime.css";
+import {RuntimeTopology} from "./multi-agent-topology";
 
 const modes: Record<RuntimeMode,Copy> = {
   single:["单 Agent","Single agent"],
@@ -124,17 +125,14 @@ function RuntimeLab({en}:{en:boolean}) {
       <span className="runtime-step" aria-live="polite">{step+1}/{frames.length}</span>
     </div>
 
-    <table className="runtime-timeline" aria-label={t("事件顺序与各执行者状态；非实测耗时","Event order and lane states; not measured time")}>
-      <thead><tr><th scope="col">{t("事件","Event")}</th><th scope="col">{mode==="workflow"?t("流程","Flow"):t("主","Main")}</th><th scope="col">A</th><th scope="col">B</th></tr></thead>
-      <tbody>{frames.map((f,i)=><tr key={f.event} data-phase={i===step?"current":i<step?"past":"future"} aria-current={i===step?"step":undefined}>
-        <th scope="row"><small>{String(i+1).padStart(2,"0")}</small> {f.event}</th>
-        {(["main","a","b"] as Lane[]).map(l=><td key={l} data-lane={l} data-state={f[l]} data-current={i===step}>{copy(states[f[l]])}</td>)}
-      </tr>)}</tbody>
-    </table>
+    <RuntimeTopology mode={mode} frame={frame} step={step} en={en}/>
+
     <div className="runtime-current" role="status" aria-atomic="true">
       <strong><code>{frame.event}</code> · {copy(states[frame.main])}</strong>
       <p>{copy(frame.detail)}</p>
     </div>
+    <details className="atlas-experiment-disclosure runtime-context-disclosure" id="runtime-context-disclosure">
+      <summary>{t("展开 Context 细节","Inspect context details")}</summary>
     <div className="runtime-context">
       <label htmlFor="runtime-context">{t("查看当前上下文","Inspect current context")}</label>
       <select id="runtime-context" value={lane} onChange={e=>setLane(e.target.value as Lane)}>
@@ -152,7 +150,18 @@ function RuntimeLab({en}:{en:boolean}) {
         </>}
       </div>
     </div>
+    </details>
     {mode==="shared"&&<SharedPool step={step} en={en}/>}
+    <details className="atlas-experiment-disclosure runtime-trace-disclosure" id="runtime-trace-disclosure">
+      <summary>{t("查看完整事件记录","Inspect full event trace")}</summary>
+    <table className="runtime-timeline" aria-label={t("事件顺序与各执行者状态；非实测耗时","Event order and lane states; not measured time")}>
+      <thead><tr><th scope="col">{t("事件","Event")}</th><th scope="col">{mode==="workflow"?t("流程","Flow"):t("主","Main")}</th><th scope="col">A</th><th scope="col">B</th></tr></thead>
+      <tbody>{frames.map((f,i)=><tr key={f.event} data-phase={i===step?"current":i<step?"past":"future"} aria-current={i===step?"step":undefined}>
+        <th scope="row"><small>{String(i+1).padStart(2,"0")}</small> {f.event}</th>
+        {(["main","a","b"] as Lane[]).map(l=><td key={l} data-lane={l} data-state={f[l]} data-current={i===step}>{copy(states[f[l]])}</td>)}
+      </tr>)}</tbody>
+    </table>
+    </details>
     <CostSimulator en={en}/>
     <p className="atlas-experiment-caption">{t("每一行是离散事件（不是秒数）。所有数据、工作者状态及模型选择均为教学示意；不会实际调用模型、数据库、工具或外部系统。不同运行时的能力与权限各异。","Rows are discrete events, not seconds. All data, worker states and model selections are scripted examples; no model, database, tool or external system runs. Capabilities and permissions vary by runtime.")}</p>
   </section>;

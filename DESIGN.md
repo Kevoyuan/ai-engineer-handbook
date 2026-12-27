@@ -1,7 +1,7 @@
 ---
 name: AI Engineering Atlas
 description: An engineering knowledge atlas for exploring systems, learning deeply, and returning to evidence
-last_updated: "2026-12-25"
+last_updated: "2026-12-27"
 status: "active"
 colors:
   primary: "#007a35"
@@ -180,6 +180,8 @@ CH08 structure-signal choices use readable ~14px labels, ~13px explanatory text 
 | Parameter trade-off or decision | Small interactive lab with explicit inputs, state and observable outcome | Label synthetic fixtures; separate proposed action from executed action |
 | A simple definition, exception or caution | Plain prose or a compact callout | No illustration required just to fill space |
 
+**Graph-first for operational relationships.** Show actors, their boundaries and directional messages as a topology; show chronological state as a connected sequence; use aligned strips for ordered segments. A table is appropriate for values that must be compared precisely, not a substitute for depicting control or data flow. Where a trace matrix helps inspection, disclose it below the primary visual. Semantic hues may identify distinct ownership or data responsibility, alongside text state and directional labels; keep the surrounding Atlas shell neutral.
+
 **One visual boundary, one reading task.** A figure or comparison should have a single dominant structure. Begin with a readable title and a short source-grounded explanation, then the expression of the relationship, then the evidence/limitations near the result. Avoid double borders, redundant pills, competing headlines and heavy color fills. Within a figure, favor alignment and hairlines; reserve separate containers for independently actionable controls or genuinely separate stages. Use color to encode state or data, not to distinguish arbitrary categories.
 
 **Responsive transformation before compression.** Long bilingual comparison tables may become stacked records with an identifiable row heading and repeated field labels; short quantitative tables can retain a single common header and compact rows. A process becomes vertical without reversing or dropping stages. Graphs may adapt their layout or offer a native disclosure when their detail is secondary. These choices must preserve reading order, accessible names, evidence and all interactions. Prefer component-width container queries to assumptions about the viewport or surrounding sidebar.
@@ -191,7 +193,9 @@ CH08 structure-signal choices use readable ~14px labels, ~13px explanatory text 
 | Reference | Visual grammar and behavior | Presentation owner |
 | --- | --- | --- |
 | CH02 `#retrieval-benchmark-demo` | Secondary figure in `#retrieval-without-vectors`, frozen 169-section / 24-development-question retrieval comparison, Hit@1 / Hit@5 and linked per-query evidence; preserve the primary permission lab; no claim of answer correctness or authorization | `src/teaching-experiments.css` |
-| CH10 `#concept-demo` | Two-request segment inventory with eligible/compute/isolation states and four ordered lookup checks; original GraphCanvas retains all three scenario paths in a native disclosure; segment blocks are not measured tokenizer counts | `src/teaching-experiments.css` |
+| CH10 `#concept-demo` | Two aligned request lanes with separate segment blocks, eligible/compute/isolation states and four ordered lookup checks; original GraphCanvas retains all three scenario paths in a native disclosure; segment blocks are not measured tokenizer counts | `src/teaching-experiments.css` |
+| CH08 `#multi-agent-runtime-lab` | Main/Worker context topology with event-specific directional message paths, fixed sequential workflow and shared-state variants; role hues identify ownership, full event trace is optional; simulated costs separate from measured evidence | `src/multi-agent-runtime.css` |
+| CH11 `#concept-demo` | Connected Bronze/Silver/Gold/governed read pipeline; solid passed transitions and dashed blocked/unchanged routes; explicit textual gate states | `src/visualization-guides.css` |
 | CH09 `#agent-eval-seven-dimensions` | One editorial plate with semantic row headings and stacked, hairline-separated records at ≤38rem figure width | `src/teaching-figures.css` |
 | CH09 `#trace-to-benchmark` | Four connected stages, horizontal above 46rem and vertical at ≤46rem; exact, shared-scale pass-rate bars with original source and limitations | `src/teaching-figures.css` |
 

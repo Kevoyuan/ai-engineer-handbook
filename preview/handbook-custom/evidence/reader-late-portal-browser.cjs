@@ -72,7 +72,7 @@ async function withHeldModule(browser, width, module, test) {
         await waitAligned(page,id);
         const after=await page.evaluate(position,id);
         assert(after.y<880&&after.bottom>48,"Canonical figure remains visible");
-        assert.equal(await page.locator(".atlas-prefix-matrix.stack-table").count(),0,"Aligned matrix must not be transformed by prose table rules");
+        assert.equal(await page.locator(".atlas-prefix-lanes.stack-table").count(),0,"Aligned request lanes must not be transformed by prose table rules");
         console.log("canonical anchor",width,JSON.stringify({before,after}));
       });
       // A lazy direct lab link must still work when the element is absent.

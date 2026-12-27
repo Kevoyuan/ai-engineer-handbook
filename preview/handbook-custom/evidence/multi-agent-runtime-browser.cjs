@@ -21,11 +21,20 @@ const route='/#read/'+chapter+'/modern-multi-agent-runtime';
    await lab.waitFor({state:'visible',timeout:12000});
    await page.evaluate(()=>document.fonts.ready);
    assert.equal(await lab.count(),1);
+   assert.ok(await lab.locator('.runtime-topology').isVisible());
+   assert.equal(await lab.locator('.runtime-timeline').isVisible(),false,'raw event matrix is secondary');
+   assert.equal(await lab.locator('[data-node="main"]').count(),1);
+   assert.equal(await lab.locator('[data-node="a"]').count(),1);
+   assert.equal(await lab.locator('[data-node="b"]').count(),1);
+
    const mode=lab.locator('#runtime-mode');
    const next=lab.locator('[data-runtime-next]');
    await mode.selectOption('sync');
    await next.click();
    assert.equal(await lab.getAttribute('data-event'),'call A');
+   assert.equal(await lab.locator('[data-flow="a"]').getAttribute('data-direction'),'down');
+   assert.equal(await lab.locator('[data-node="main"]').getAttribute('data-state'),'waiting');
+
    assert.equal(await lab.locator('[data-lane="main"][data-current="true"]').getAttribute('data-state'),'waiting');
    await mode.selectOption('async');
    await next.click();
@@ -33,13 +42,20 @@ const route='/#read/'+chapter+'/modern-multi-agent-runtime';
    assert.equal(await lab.locator('[data-lane="main"][data-current="true"]').getAttribute('data-state'),'working');
    assert.equal(await lab.locator('[data-lane="a"][data-current="true"]').getAttribute('data-state'),'working');
    assert.equal(await lab.locator('[data-lane="b"][data-current="true"]').getAttribute('data-state'),'working');
+   await lab.locator('#runtime-context-disclosure summary').click();
    await lab.locator('#runtime-context').selectOption('a');
    assert.ok((await lab.locator('#runtime-context-panel').innerText()).includes('A'));
+   await lab.locator('#runtime-context-disclosure summary').click();
    await next.click();assert.equal(await lab.getAttribute('data-event'),'steer');
+   assert.equal(await lab.locator('[data-flow="a"]').getAttribute('data-direction'),'down');
+   assert.equal(await lab.locator('[data-flow="b"]').getAttribute('data-direction'),'none');
+
    while(await next.isEnabled()) await next.click();
    assert.equal(await lab.getAttribute('data-event'),'accept');
    await lab.locator('[data-runtime-reset]').click();assert.equal(await lab.getAttribute('data-event'),'spawn');
    await mode.selectOption('shared');
+   assert.ok(await lab.locator('[data-shared-hub]').isVisible());
+
    await next.click();await next.click();
    assert.equal(await lab.locator('[data-pool-task="A"]').getAttribute('data-owner'),'A');
    assert.ok(await lab.locator('[data-duplicate-rejected="true"]').isVisible());
@@ -49,10 +65,16 @@ const route='/#read/'+chapter+'/modern-multi-agent-runtime';
    await next.click();
    assert.equal(await lab.locator('[data-landed]').getAttribute('data-landed'),'2');
    await mode.selectOption('single');
+   assert.equal(await lab.locator('[data-node="a"]').count(),0);
+   assert.ok(await lab.locator('.runtime-single-path').isVisible());
+
    assert.equal(await lab.locator('[data-lane="a"][data-current="true"]').getAttribute('data-state'),'absent');
    await mode.selectOption('workflow');
    await next.click();assert.equal(await lab.getAttribute('data-event'),'fixed A');
    await mode.selectOption('async');
+   await lab.locator('#runtime-trace-disclosure summary').click();
+   assert.ok(await lab.locator('.runtime-timeline').isVisible());
+   await lab.locator('#runtime-trace-disclosure summary').click();
    await lab.locator('#runtime-cost-simulator summary').click();
    await lab.locator('#runtime-independence').fill('100');
    await lab.locator('#runtime-workers').fill('4');

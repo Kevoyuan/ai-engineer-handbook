@@ -32,12 +32,22 @@ const cases = [
             const demo = page.locator("#concept-demo");
             assert.equal(await demo.count(), 1, "Exactly one diagram per Reader page");
             assert.equal(await demo.locator(".v2-scenario").count(), count);
+            if(slug.startsWith("11-")){
+              assert.equal(await demo.locator(".v2-data-pipeline [data-pipeline-stage]").count(),4);
+              assert.equal(await demo.locator(".v2-data-pipeline [data-pipeline-edge]").count(),3);
+            }
+
             const controls = demo.locator(".v2-scenario");
             for (let i = 0; i < count; i++) {
               const control = controls.nth(i);
               await control.click();
               assert.equal(await control.getAttribute("aria-pressed"), "true");
               assert.equal(await demo.locator('.v2-scenario[aria-pressed="true"]').count(), 1);
+              if(slug.startsWith("11-")){
+                const active=await demo.locator("[data-pipeline-edge][data-active=true]").count();
+                assert.equal(active,[3,1,1,3][i],"Only passed stages propagate to the next boundary");
+              }
+
               assert((await demo.locator(".v2-insight strong").innerText()).trim().length > 15,
                 "Scenario must provide a meaningful decision");
               const box = await control.boundingBox();
