@@ -45,6 +45,11 @@ const RetrievalBenchmarkGuide = lazy(() =>
     default: module.RetrievalBenchmarkGuide,
   })),
 );
+const MultiAgentRuntimeGuide = lazy(() =>
+  import("./multi-agent-runtime").then((module) => ({
+    default: module.MultiAgentRuntimeGuide,
+  })),
+);
 const StructuralGuide = lazy(() =>
   import("./structural-guides").then((module) => ({
     default: module.StructuralGuide,
@@ -207,6 +212,7 @@ export function Reader({
   const [data, setData] = useState<ChapterContent | null>(null),
     [diagramReady, setDiagramReady] = useState(false),
     [benchmarkReady, setBenchmarkReady] = useState(false),
+    [runtimeReady, setRuntimeReady] = useState(false),
     [error, setError] = useState(false),
     [attempt, setAttempt] = useState(0),
     [tocOpen, setTocOpen] = useState(false),
@@ -220,6 +226,7 @@ export function Reader({
     setData(null);
     setDiagramReady(false);
     setBenchmarkReady(false);
+    setRuntimeReady(false);
     pendingAnchor.current = null;
     setError(false);
     setActive("");
@@ -335,11 +342,11 @@ export function Reader({
       pendingAnchor.current = null;
     };
   }, [data, en, chapter.slug, mobile]);
-  // The primary lesson and CH02 benchmark mount asynchronously after the
+  // The primary lesson and optional teaching figures mount asynchronously after the
   // canonical HTML. A direct section link (including concept-demo) must retain
   // its original position after those insertions, but never override user input.
   useEffect(() => {
-    if (!data || (!diagramReady && !benchmarkReady)) return;
+    if (!data || (!diagramReady && !benchmarkReady && !runtimeReady)) return;
     const anchor = pendingAnchor.current;
     if (!anchor || anchor.hash !== location.hash) return;
     const frame = requestAnimationFrame(() => {
@@ -347,7 +354,7 @@ export function Reader({
       jump(anchor.id);
     });
     return () => cancelAnimationFrame(frame);
-  }, [data, diagramReady, benchmarkReady, chapter.slug, mobile, en]);
+  }, [data, diagramReady, benchmarkReady, runtimeReady, chapter.slug, mobile, en]);
   useEffect(() => {
     try {
       localStorage.setItem("handbook-reading-size", JSON.stringify(size));
@@ -593,6 +600,13 @@ export function Reader({
                   pane={pane}
                   onReady={hasNewAtlasLab(chapter.slug) ? setDiagramReady : undefined}
                 />
+              </Suspense>
+            </DiagramBoundary>
+          )}
+          {data && !error && chapter.slug === "08-agent-orchestration" && (
+            <DiagramBoundary key={"multi-agent-runtime-" + en} en={en}>
+              <Suspense fallback={null}>
+                <MultiAgentRuntimeGuide en={en} pane={pane} onReady={setRuntimeReady} />
               </Suspense>
             </DiagramBoundary>
           )}

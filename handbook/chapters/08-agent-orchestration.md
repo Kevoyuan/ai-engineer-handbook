@@ -129,6 +129,57 @@ Side channel:
 Trace → Eval → Dashboard → Human Escalation
 ```
 
+### 8.5.1 Modern Multi-Agent Runtime：按需委派，而不是角色堆叠
+
+控制拓扑、委派时机、阻塞语义、模型策略和状态持久化是可组合的设计轴，不是从低级到高级的一条演进路线。以只读审核两份独立文档、输出带引用的报告为例：
+
+| 方式 | 谁决定执行 | 等待与上下文 |
+| --- | --- | --- |
+| Single Agent | 一个主循环 | 顺序读取 A/B，保留完整上下文；简单或高度耦合任务优先 |
+| Fixed workflow | 程序定义依赖图 | 示例按 A → B → 验收执行；真实 DAG 也可并行 |
+| Synchronous delegation | 主 Agent 选择预设子代理工具 | 本次调用阻塞，返回摘要后继续；同步接口也能包裹并行执行 |
+| Dynamic asynchronous delegation | 主 Agent 在允许的配置范围内派发独立子任务 | 返回 agent ID，主线程可继续/等待，结果事件驱动恢复，可向运行中子代理发送补充信息 |
+| Shared-state coordination | 多 Agent 通过任务池、事务和产物记录协调 | 原子认领、受控写入、验证后提交；适用于可拆分且可验收的大规模工作 |
+
+上下文隔离不等于文件、进程或权限隔离。创建子代理时传递目标、必要约束、允许工具、模型/预算、输入版本和验收契约；不能赋予父任务没有的权限。不同模型是否可选、消息投递时机、ID 的可恢复性、上下文压缩与工作区保留均取决于具体 Runtime。比如 [OpenAI Agents API](https://developers.openai.com/api/docs/guides/agents-api/multi-agent) 支持按任务请求不同模型；[Responses Multi-agent](https://developers.openai.com/api/docs/guides/responses-multi-agent) 的子代理共享请求配置的模型和工具；[Claude Code](https://code.claude.com/docs/en/sub-agents) 提供独立上下文、工具配置和后台子代理。它们不是同一套通用函数签名。
+
+异步生命周期：spawn → ID / queued → running → message / steer → result event → resume → validate → commit。结果事件不等于任务成功；需要关联 task/agent ID 与版本、去重、失败/取消状态、并发与总预算约束。若主 Agent 当前不需要行动，可以在有持久状态和事件调度器的应用中暂停，后来由事件触发继续；不是所有 API 或 CLI 都会自动唤醒主线程。具体恢复语义见 §8.15、§8.17，一致性见 §8.16。
+
+**使用规则：**优先单 Agent + 按需 Skills/Tools。真实独立的信息收集、并行工作、后台长任务、独立验收与有证据的异构模型收益才值得拆分。共享可变资源或依赖密集的任务先明确所有权和关键路径。不能把廉价模型的低单价或并行线程数直接当成端到端收益。
+
+### 8.5.2 Shared-state coordination：千 Agent 不是千个聊天窗口
+
+[Anthropic 2026-11-09 工程报告](https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/)：早期 Fable 5.2 的 1,000 个 Agent（1 lead + 999 helpers）在 28.7 小时完成费马大定理已有数学证明的 Lean 形式化复现。输入包括 60 个待证命题、经典路线提示、定义和早期形式化的 47 个已证引理。不等于首次发现数学证明；这是单次厂商实验，不代表所有任务的加速比。
+
+每个 Agent 在无网络的独立 VM sandbox 中使用通用工具、Lean/Mathlib 与独立 Git 分支，通过网关访问 Git 和共享 PostgreSQL。主代理在头 10 分钟设计五张表：
+
+| 表 | 协作语义 |
+| --- | --- |
+| Announce | 广播全局指令 |
+| Assign | 维护命题与负责者映射 |
+| Notes | 共享计划、进度及证据 |
+| Subtasks | 可新增、原子认领的子任务池 |
+| Landed | 已完成且记录检查/commit 的成果 |
+
+SQL 事务解决特定认领竞争，不自动保证所有外部动作 exactly-once；候选产物需要独立验证与受控合并。模型可以决定分工与协作协议，但 sandbox、授权、实时/离线监控、独立 checker 和提交边界依然由系统实施。共用任务池不是取消 Harness。
+
+### 8.5.3 Cost of delegation：以实测比较是否值得拆
+
+[HarnessTax §8.1、Table 31、§9.3（arXiv:2612.05657v1）](https://arxiv.org/html/2612.05657v1) 的 Codex / GPT-5.6 Sol 受控组件实验报告如下。对照为默认 Codex 指令，vs 启用子代理的变体；各行均为独立条件，不可合并成普适倍率。
+
+| 条件 | 平均每次运行费用（美元） | 费用比 | 成功率变动（百分点，95% paired bootstrap CI） |
+| --- | ---: | ---: | ---: |
+| Terminal-Bench 2.0, high | 0.93 → 2.84 | 3.0× | −3.3 [−13.3, +5.0] |
+| SWE-bench Lite, max | 1.12 → 26.93 | 24.1× | −4.4 [−11.1, 0] |
+| Terminal-Bench 2.0, max | 1.60 → 15.90 | 10.0× | −15.6 [−33.3, 0] |
+| Terminal-Bench Science, max | 8.67 → 123.26 | 14.2× | +4.4 [−15.6, +26.7] |
+
+这些比较未检测到统计显著的成功率提升；不能把不显著解释为普遍等价。TB2 high 成功率 63.3% → 60.0%，耗时 4.4 → 5.4 分钟；TB-Science max 为 26.7% → 31.1%，将三个获取评测文件的通过运行计为失败后变体为 24.4%。部分设置的工具配置不同（TB-Science 仅默认 Codex 启用 web search）；公开题集与有限样本也限制外推。某些失败涉及未传递任务约束。这与千 Agent 的不同任务、模型和验证器并不矛盾，两者不能当作直接对照。
+
+**教学模拟（非论文数据）**：假定总工作为 12 个抽象单位，独立比例 p，可完美均分的并行工作 12p，串行工作 12(1−p)；n 为 Worker 数量，h 为每个额外 Worker 的串行协调时间/成本，r 为 Worker 单位工作成本相对主 Agent 的比例。单 Agent 的时间和成本均为 12。当 n>1 时，预计时间 T=12(1−p)+12p/n+h(n−1)，预计成本 C=12(1−p)+12p·r+h(n−1)。理想加速比为 12/T。本模型只演示约束与边际收益，不预测真实成功率、Token、实际费用或端到端时间；真实系统还要考虑依赖图、串行瓶颈、负载不均、重试、缓存、传输和合并验证。
+
+保留同任务、同权限、同模型/预算的 single-agent 基线；分别比较可选委派、强制委派与模型路由，报告成功率、端到端延迟、总 token/费用（含失败）、任务约束传递、独立验收、重复工作和冲突。评测方法关联 [CH09](09-reliability-evaluation-observability.md)；控制与能力分离见 §8.19。来源核验与教学假设明确区分。
+
 ## 8.6 Loop vs Graph：局部自治 vs 显式拓扑
 
 Loop 和 Graph 不是互相替代的两代技术。

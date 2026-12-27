@@ -26,6 +26,10 @@ on:
       - "preview/handbook-custom/src/reliability-lab.*"
       - "preview/handbook-custom/src/query-route-lab.tsx"
       - "preview/handbook-custom/src/agent-retry-lab.tsx"
+      - "preview/handbook-custom/src/multi-agent-runtime*"
+      - "preview/handbook-custom/evidence/multi-agent-runtime*"
+      - "web/chapters/08-agent-orchestration/index.html"
+      - "handbook/chapters/08-agent-orchestration.md"
       - "preview/handbook-custom/src/parameterized-labs.css"
       - "preview/handbook-custom/evidence/risk-coverage-browser.cjs"
       - "preview/handbook-custom/evidence/parameterized-labs-browser.cjs"
@@ -140,6 +144,8 @@ jobs:
           EXPERIMENT_VISUAL_DIR="$PWD/evidence/teaching-experiments-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/teaching-experiments-browser.cjs
           TRACEDANCE_VISUAL_DIR="$PWD/evidence/teaching-experiments-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/tracedance-browser.cjs
           HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/skill2env-browser.cjs
+          node --test evidence/multi-agent-runtime-model.test.mjs
+          HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/multi-agent-runtime-browser.cjs
           EVAL_MATRIX_VISUAL_DIR="$PWD/evidence/teaching-experiments-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/agent-eval-matrix-browser.cjs
           HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/visualization-v2/smoke.cjs
       - name: Save teaching experiment screenshots and measurements

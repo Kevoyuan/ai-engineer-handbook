@@ -5,6 +5,8 @@ const { chromium } = require("playwright");
 const base = (process.env.HANDBOOK_URL || "http://127.0.0.1:4180").replace(/\/$/, "");
 const prefixModule = /\/(?:src\/visualization-guides\.tsx|preview-assets\/visualization-guides-[^/]+\.js)(?:\?|$)/;
 const benchmarkModule = /\/(?:src\/retrieval-benchmark\.tsx|preview-assets\/retrieval-benchmark-[^/]+\.js)(?:\?|$)/;
+const runtimeModule = /\/(?:src\/multi-agent-runtime\.tsx|preview-assets\/multi-agent-runtime-[^/]+\.js)(?:\?|$)/;
+const runtimeChapter = "08-agent-orchestration";
 const prefixChapter = "10-serving-deployment-ai-platform";
 const benchmarkChapter = "02-enterprise-retrieval";
 
@@ -102,6 +104,21 @@ async function withHeldModule(browser, width, module, test) {
         release();await page.locator("#"+id).waitFor();await waitAligned(page,id);
         console.log("secondary lab anchor",width);
       });
+      await withHeldModule(browser,width,runtimeModule,async(page,started,release)=>{
+        const id="runtime-harness-tax";
+        await page.goto(base+"/#read/"+runtimeChapter+"/"+id,{waitUntil:"domcontentloaded"});
+        await started();await waitAligned(page,id);
+        assert.equal(await page.locator("#multi-agent-runtime-lab").count(),0);
+        release();await page.locator("#multi-agent-runtime-lab").waitFor();await waitAligned(page,id);
+        console.log("runtime downstream anchor",width);
+      });
+      await withHeldModule(browser,width,runtimeModule,async(page,started,release)=>{
+        const id="multi-agent-runtime-lab";
+        await page.goto(base+"/#read/"+runtimeChapter+"/"+id,{waitUntil:"domcontentloaded"});
+        await started();assert.equal(await page.locator("#"+id).count(),0);
+        release();await page.locator("#"+id).waitFor();await waitAligned(page,id);
+        console.log("runtime lazy anchor",width);
+      });
       // Explicit wheel input relinquishes the first jump. A late portal must
       // not pull the reader back to the original hash after manual navigation.
       await withHeldModule(browser,width,prefixModule,async(page,started,release)=>{
@@ -119,5 +136,5 @@ async function withHeldModule(browser, width, module, test) {
       });
     }
   }finally{await browser.close();}
-  console.log("PASS delayed portal navigation, 10 mobile/desktop cases");
+  console.log("PASS delayed portal navigation, 14 mobile/desktop cases");
 })().catch(err=>{console.error(err);process.exitCode=1;});
