@@ -119,6 +119,21 @@ async function withHeldModule(browser, width, module, test) {
         release();await page.locator("#"+id).waitFor();await waitAligned(page,id);
         console.log("runtime lazy anchor",width);
       });
+      // Focus can arrive via assistive technology or programmatic keyboard routing,
+      // without a pointerdown/keydown first. The late secondary lab must not steal it.
+      await withHeldModule(browser,width,runtimeModule,async(page,started,release)=>{
+        await page.goto(base+"/#read/"+runtimeChapter+"/concept-demo",{waitUntil:"domcontentloaded"});
+        await started();await page.locator("#agent-budget-lab").waitFor();await waitAligned(page,"concept-demo");
+        const attempts=page.locator("#agent-attempt-limit");
+        await attempts.focus();
+        assert.equal(await attempts.evaluate(el=>document.activeElement===el),true);
+        release();await page.locator("#multi-agent-runtime-lab").waitFor();await frames(page);
+        assert.equal(await attempts.evaluate(el=>document.activeElement===el),true,"Late portal must not steal control focus");
+        await page.keyboard.press("Home");
+        assert.equal(await attempts.inputValue(),"1","Home must reach the focused slider");
+        assert.equal((await page.locator("#agent-budget-lab .parameter-lab-output strong").first().innerText()).trim(),"1 / 1");
+        console.log("late runtime control focus preserved",width);
+      });
       // Explicit wheel input relinquishes the first jump. A late portal must
       // not pull the reader back to the original hash after manual navigation.
       await withHeldModule(browser,width,prefixModule,async(page,started,release)=>{
@@ -136,5 +151,5 @@ async function withHeldModule(browser, width, module, test) {
       });
     }
   }finally{await browser.close();}
-  console.log("PASS delayed portal navigation, 14 mobile/desktop cases");
+  console.log("PASS delayed portal navigation, 16 mobile/desktop cases");
 })().catch(err=>{console.error(err);process.exitCode=1;});

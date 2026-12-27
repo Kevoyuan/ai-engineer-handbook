@@ -334,11 +334,21 @@ export function Reader({
     const interactions = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
     for (const event of interactions)
       window.addEventListener(event, relinquish, { capture: true, passive: true });
+    // Assistive technology, focus routing and scripted keyboard navigation may
+    // focus a control before sending a key or pointer event. Relinquish the
+    // pending jump for any such focus, except our own focus on its target.
+    const relinquishOnFocus = (event: FocusEvent) => {
+      const anchor = pendingAnchor.current;
+      if (anchor && event.target instanceof Element && event.target.id !== anchor.id)
+        relinquish();
+    };
+    window.addEventListener("focusin", relinquishOnFocus, true);
     window.addEventListener("hashchange", onHash);
     return () => {
       cancelAnimationFrame(restoreFrame);
       for (const event of interactions) window.removeEventListener(event, relinquish, true);
       window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("focusin", relinquishOnFocus, true);
       pendingAnchor.current = null;
     };
   }, [data, en, chapter.slug, mobile]);
