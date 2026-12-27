@@ -138,6 +138,7 @@ jobs:
           PARAMETER_VISUAL_DIR="$PWD/evidence/parameterized-labs-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/parameterized-labs-browser.cjs
           PARAMETER_VISUAL_DIR="$PWD/evidence/parameterized-labs-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/reader-pagination-browser.cjs
           HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/reader-late-portal-browser.cjs
+          HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/mobile-density-browser.cjs
           SCROLLBAR_VISUAL_DIR="$PWD/evidence/scrollbar-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/scrollbar-browser.cjs
           TEACHING_VISUAL_DIR="$PWD/evidence/teaching-figure-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/teaching-figure-layout-browser.cjs
           ARCH_LEDGER_VISUAL_DIR="$PWD/evidence/architecture-ledger-review" HANDBOOK_URL=http://127.0.0.1:4180/ node evidence/architecture-ledger-browser.cjs

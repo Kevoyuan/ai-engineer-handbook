@@ -38,7 +38,7 @@ function ends(a:GraphNodeData,b:GraphNodeData,edge:GraphEdgeData):[Port,Port] {
   if(Math.abs(dx)>=Math.abs(dy))return dx>=0?["right","left"]:["left","right"];
   return dy>=0?["bottom","top"]:["top","bottom"];
 }
-function pathFor(e:GraphEdgeData,nodes:Map<string,GraphNodeData>):string {
+function pathFor(e:GraphEdgeData,nodes:Map<string,GraphNodeData>,mapY:(y:number)=>number):string {
   const a=nodes.get(e.from),b=nodes.get(e.to);
   if(!a||!b)return "";
   const [from,to]=ends(a,b,e);
@@ -48,7 +48,7 @@ function pathFor(e:GraphEdgeData,nodes:Map<string,GraphNodeData>):string {
   // Use smooth cubic curves only for un-routed cross-lane mappings.
   if(e.kind==="mapping" && !via.length){
     const dy=end[1]-start[1];
-    return `M ${start[0]} ${start[1]} C ${start[0]} ${start[1]+dy*.42}, ${end[0]} ${end[1]-dy*.42}, ${end[0]} ${end[1]}`;
+    return `M ${start[0]} ${mapY(start[1])} C ${start[0]} ${mapY(start[1]+dy*.42)}, ${end[0]} ${mapY(end[1]-dy*.42)}, ${end[0]} ${mapY(end[1])}`;
   }
   const sequence:[number,number][]=[start,...via.map(p=>[p[0],p[1]] as [number,number]),end];
   if(!via.length && Math.abs(start[0]-end[0])>8 && Math.abs(start[1]-end[1])>8){
@@ -61,12 +61,48 @@ function pathFor(e:GraphEdgeData,nodes:Map<string,GraphNodeData>):string {
       sequence.splice(1,0,[start[0],y],[end[0],y]);
     }
   }
-  return sequence.map(([x,y],i)=>(i?"L":"M")+x+" "+y).join(" ");
+  return sequence.map(([x,y],i)=>(i?"L":"M")+x+" "+mapY(y)).join(" ");
 }
 function approximateEdgeLabel(e:GraphEdgeData,nodes:Map<string,GraphNodeData>):[number,number] {
   if(e.labelAt)return [e.labelAt[0],e.labelAt[1]];
   const a=nodes.get(e.from)!,b=nodes.get(e.to)!;
   return [(a.x+b.x)/2,(a.y+b.y)/2-9];
+}
+
+/**
+ * Pack only unoccupied horizontal bands on phone-sized figures. The authored
+ * node, label and annotation heights stay intact; every connector/waypoint
+ * uses the same monotone y mapping. No scaling down text or hiding branches.
+ */
+function compactVerticalSpace(layout:GraphLayout,nodes:Map<string,GraphNodeData>) {
+  const occupied:[number,number][] = layout.nodes.map(n=>{
+    const h=(n.height??78)/2;
+    return [n.y-h,n.y+h];
+  });
+  for(const note of layout.notes??[]) occupied.push([note.y-15,note.y+7]);
+  for(const e of layout.edges) if(e.label){
+    const [,y]=approximateEdgeLabel(e,nodes);
+    occupied.push([y-10,y+9]);
+  }
+  occupied.sort((a,b)=>a[0]-b[0]);
+  const gaps:{start:number;end:number;keep:number}[]=[];
+  let last=0;
+  for(const [a,b] of occupied){
+    const cap=last===0?18:32;
+    if(a-last>cap) gaps.push({start:last,end:a,keep:cap});
+    last=Math.max(last,b);
+  }
+  if(layout.height-last>18)gaps.push({start:last,end:layout.height,keep:18});
+  const mapY=(y:number)=>{
+    let shifted=y;
+    for(const {start,end,keep} of gaps){
+      const size=end-start;
+      if(y<=start)break;
+      shifted-=Math.min(1,(y-start)/size)*(size-keep);
+    }
+    return shifted;
+  };
+  return mapY;
 }
 
 /**
@@ -79,12 +115,13 @@ export function GraphCanvas({id,desktop,mobile,en,summary}:{
   en:boolean; summary:GraphText;
 }){
   const el=useRef<HTMLDivElement>(null);
-  const [compact,setCompact]=useState(true);
+  const [width,setWidth]=useState(390);
+  const compact=width<640;
   const uid=useId().replace(/:/g,"");
   useLayoutEffect(()=>{
     const target=el.current;
     if(!target)return;
-    const update=()=>setCompact(target.clientWidth<640);
+    const update=()=>setWidth(target.clientWidth);
     update();
     const ro=new ResizeObserver(update);
     ro.observe(target);
@@ -92,11 +129,13 @@ export function GraphCanvas({id,desktop,mobile,en,summary}:{
   },[]);
   const layout=compact?mobile:desktop;
   const m=new Map(layout.nodes.map(n=>[n.id,n]));
+  const mapY=width<480?compactVerticalSpace(layout,m):(y:number)=>y;
+  const stageHeight=mapY(layout.height);
   const activeEdgeCount=layout.edges.filter(e=>e.state==="active"||e.state==="blocked").length;
   return <figure className="atlas-graph" ref={el} data-graph={id} data-layout={compact?"compact":"wide"}
     data-active-edges={activeEdgeCount} aria-label={tx(summary,en)}>
-    <div className="atlas-graph-stage" style={{height:layout.height} as CSSProperties}>
-      <svg className="atlas-graph-svg" viewBox={`0 0 ${layout.width} ${layout.height}`}
+    <div className="atlas-graph-stage" style={{height:stageHeight} as CSSProperties}>
+      <svg className="atlas-graph-svg" viewBox={`0 0 ${layout.width} ${stageHeight}`}
         preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <defs>
           <marker id={uid+"-active"} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -113,11 +152,11 @@ export function GraphCanvas({id,desktop,mobile,en,summary}:{
           const state=edge.state??"idle";
           const marker=state==="active"?"-active":state==="blocked"?"-blocked":"-quiet";
           return <g key={edge.id} data-edge={edge.id} data-state={state} data-kind={edge.kind||"forward"}>
-            <path className="atlas-graph-edge" d={pathFor(edge,m)}
+            <path className="atlas-graph-edge" d={pathFor(edge,m,mapY)}
               markerEnd={`url(#${uid}${marker})`}/>
             {edge.label&&(()=>{
               const [x,y]=approximateEdgeLabel(edge,m);
-              return <g className="atlas-graph-edgetag" transform={`translate(${x} ${y})`}>
+              return <g className="atlas-graph-edgetag" transform={`translate(${x} ${mapY(y)})`}>
                 <rect x="-37" y="-10" width="74" height="19" rx="5"/>
                 <text textAnchor="middle" y="3">{tx(edge.label!,en)}</text>
               </g>;
@@ -131,10 +170,10 @@ export function GraphCanvas({id,desktop,mobile,en,summary}:{
             sum+((char.codePointAt(0)??0)>127?11:6.6),0)+24;
           return <g className="atlas-graph-annotation-group" key={i}>
             <rect className="atlas-graph-annotation-plate"
-              x={note.x-visualWidth/2} y={note.y-15}
+              x={note.x-visualWidth/2} y={mapY(note.y)-15}
               width={visualWidth} height="22" rx="4"/>
             <text className="atlas-graph-annotation"
-              x={note.x} y={note.y} textAnchor="middle">{label}</text>
+              x={note.x} y={mapY(note.y)} textAnchor="middle">{label}</text>
           </g>;
         })}
       </svg>
@@ -143,9 +182,9 @@ export function GraphCanvas({id,desktop,mobile,en,summary}:{
           const state=node.state??"idle";
           const style:CSSProperties={
             left:`${(node.x-node.width/2)/layout.width*100}%`,
-            top:`${(node.y-(node.height??78)/2)/layout.height*100}%`,
+            top:`${mapY(node.y-(node.height??78)/2)/stageHeight*100}%`,
             width:`${node.width/layout.width*100}%`,
-            height:`${(node.height??78)/layout.height*100}%`,
+            height:`${(node.height??78)/stageHeight*100}%`,
           };
           const stateText:GraphText=
             state==="active"?["当前路径","Current path"]:

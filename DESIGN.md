@@ -147,6 +147,8 @@ Reader route and deep-link semantics are stable: `#read/{chapter-slug}/{section-
 
 **Persistent topbar:** Reader header never hides on scrolling. Mobile (≤767px) is a single 48px row with a 56px content clearance, one truncated chapter title and accessible 44px tap targets. Search, chapter menu, section TOC, language and More remain accessible. GitHub and dark surface presets move into More on mobile Reader only; desktop keeps direct affordances. Focus mode must expose a visible exit. Do not create a second toolbar row or a sticky bottom bar.
 
+**Phone-density rhythm (≤767px):** reduce empty gutters, not text size or information. Atlas introduction and group spacing use 12–20px, with chapter links allocating more width to the title/summary while each independent action stays ≥44px. Reader subheadings use 24px before and approximately 10px after; adjacent supplemental sections use 24px separation, regular prose retains its font size with ~1.7 line height, and ordinary callouts/diagram panels use 12px internal spacing. Do not blanket-compress tables, necessary graph gutters, stable interactive state heights, or controls. Wide/desktop layout is unchanged.
+
 **Reader pagination:** in-flow at the end of the article; two quiet links show the destination chapter names, arrows and a mono chapter count. First/last chapter links return to Atlas. On mobile, the workspace is the single scrolling page; desktop has its bounded scroll pane. Keep section anchors, keyboard focus and scroll-position restoration intact.
 
 **Scrollbars:** one transparent track, neutral 7px WebKit thumb (5px coarse pointer) and standards `scrollbar-width:thin`; idle/engaged/dragging visibility is derived from foreground, not green. No ancestor-hover glare. Preserve desktop stable gutters, touch/wheel/keyboard scroll and forced-colors platform overrides.
@@ -159,6 +161,8 @@ The common shell owns only:
 - **Figure-local** `container-type:inline-size`, min-width safety and neutral token aliases for surface/ink/hairline/spacing.
 - Coherent sans figure titles, supporting explanatory summary, and readable **mobile** type (≥18px titles and ~15px summaries when figure width ≤40rem). Only real source-authored summaries qualify as teaching takeaways. Do not manufacture a score, verified result or newly asserted claim as decoration.
 - Natural line wrapping and clear separation between context, example/control, result/flow and engineering boundary. Current stage-ledger and context-inventory diagrams keep their source-authored heading/body and outcome; no generic card redesign.
+
+For shared GraphCanvas plates narrower than 480px, compact only unoccupied horizontal bands: preserve authored node heights and all label/annotation bands; limit excess inter-band room to 32px and empty edges to 18px. A single monotone vertical mapping applies to the HTML nodes, SVG paths, waypoints, edge labels and annotations, preserving branches and reading order without reducing fonts or clipping text. Wider plates keep authored coordinates. Intentional space occupied by a lane label or connecting path is not a blank gap.
 
 **Domain-specific layouts are *not* interchangeable.** Four CH06/CH10 `.atlas-stage-ledger` views are ordered role/boundary timelines: at figure width ≤38rem, the stage label, title and explanation stack; above that, use a two-column rail. CH10 `.atlas-context-matrix` is a *parallel inventory*, with 1/2/3 columns at figure widths 0–46rem / 46–70rem / ≥70rem; never suggest that independent runtime prerequisites form a process sequence.
 
