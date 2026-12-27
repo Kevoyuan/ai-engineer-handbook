@@ -35,9 +35,9 @@ try{
    const demo=page.locator("#concept-demo");
    const graph=demo.locator('[data-graph="'+spec.id+'"]');
    if (spec.id==="serving") {
-     await demo.locator(".atlas-prefix-matrix").waitFor();
+     await demo.locator(".atlas-prefix-lanes").waitFor();
      const disclosure=demo.locator(".v2-graph-details");
-     assert.equal(await disclosure.getAttribute("open"),null,"Aligned segment matrix is primary");
+     assert.equal(await disclosure.getAttribute("open"),null,"Aligned segment lanes are primary");
      await disclosure.locator("summary").click();
      assert.notEqual(await disclosure.getAttribute("open"),null,"Original execution graph is still accessible");
    }

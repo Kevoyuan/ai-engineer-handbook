@@ -5,6 +5,8 @@ const { chromium } = require("playwright");
 const base = (process.env.HANDBOOK_URL || "http://127.0.0.1:4180").replace(/\/$/, "");
 const prefixModule = /\/(?:src\/visualization-guides\.tsx|preview-assets\/visualization-guides-[^/]+\.js)(?:\?|$)/;
 const benchmarkModule = /\/(?:src\/retrieval-benchmark\.tsx|preview-assets\/retrieval-benchmark-[^/]+\.js)(?:\?|$)/;
+const runtimeModule = /\/(?:src\/multi-agent-runtime\.tsx|preview-assets\/multi-agent-runtime-[^/]+\.js)(?:\?|$)/;
+const runtimeChapter = "08-agent-orchestration";
 const prefixChapter = "10-serving-deployment-ai-platform";
 const benchmarkChapter = "02-enterprise-retrieval";
 
@@ -70,7 +72,7 @@ async function withHeldModule(browser, width, module, test) {
         await waitAligned(page,id);
         const after=await page.evaluate(position,id);
         assert(after.y<880&&after.bottom>48,"Canonical figure remains visible");
-        assert.equal(await page.locator(".atlas-prefix-matrix.stack-table").count(),0,"Aligned matrix must not be transformed by prose table rules");
+        assert.equal(await page.locator(".atlas-prefix-lanes.stack-table").count(),0,"Aligned request lanes must not be transformed by prose table rules");
         console.log("canonical anchor",width,JSON.stringify({before,after}));
       });
       // A lazy direct lab link must still work when the element is absent.
@@ -102,6 +104,36 @@ async function withHeldModule(browser, width, module, test) {
         release();await page.locator("#"+id).waitFor();await waitAligned(page,id);
         console.log("secondary lab anchor",width);
       });
+      await withHeldModule(browser,width,runtimeModule,async(page,started,release)=>{
+        const id="runtime-harness-tax";
+        await page.goto(base+"/#read/"+runtimeChapter+"/"+id,{waitUntil:"domcontentloaded"});
+        await started();await waitAligned(page,id);
+        assert.equal(await page.locator("#multi-agent-runtime-lab").count(),0);
+        release();await page.locator("#multi-agent-runtime-lab").waitFor();await waitAligned(page,id);
+        console.log("runtime downstream anchor",width);
+      });
+      await withHeldModule(browser,width,runtimeModule,async(page,started,release)=>{
+        const id="multi-agent-runtime-lab";
+        await page.goto(base+"/#read/"+runtimeChapter+"/"+id,{waitUntil:"domcontentloaded"});
+        await started();assert.equal(await page.locator("#"+id).count(),0);
+        release();await page.locator("#"+id).waitFor();await waitAligned(page,id);
+        console.log("runtime lazy anchor",width);
+      });
+      // Focus can arrive via assistive technology or programmatic keyboard routing,
+      // without a pointerdown/keydown first. The late secondary lab must not steal it.
+      await withHeldModule(browser,width,runtimeModule,async(page,started,release)=>{
+        await page.goto(base+"/#read/"+runtimeChapter+"/concept-demo",{waitUntil:"domcontentloaded"});
+        await started();await page.locator("#agent-budget-lab").waitFor();await waitAligned(page,"concept-demo");
+        const attempts=page.locator("#agent-attempt-limit");
+        await attempts.focus();
+        assert.equal(await attempts.evaluate(el=>document.activeElement===el),true);
+        release();await page.locator("#multi-agent-runtime-lab").waitFor();await frames(page);
+        assert.equal(await attempts.evaluate(el=>document.activeElement===el),true,"Late portal must not steal control focus");
+        await page.keyboard.press("Home");
+        assert.equal(await attempts.inputValue(),"1","Home must reach the focused slider");
+        assert.equal((await page.locator("#agent-budget-lab .parameter-lab-output strong").first().innerText()).trim(),"1 / 1");
+        console.log("late runtime control focus preserved",width);
+      });
       // Explicit wheel input relinquishes the first jump. A late portal must
       // not pull the reader back to the original hash after manual navigation.
       await withHeldModule(browser,width,prefixModule,async(page,started,release)=>{
@@ -119,5 +151,5 @@ async function withHeldModule(browser, width, module, test) {
       });
     }
   }finally{await browser.close();}
-  console.log("PASS delayed portal navigation, 10 mobile/desktop cases");
+  console.log("PASS delayed portal navigation, 16 mobile/desktop cases");
 })().catch(err=>{console.error(err);process.exitCode=1;});

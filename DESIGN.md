@@ -1,7 +1,7 @@
 ---
 name: AI Engineering Atlas
 description: An engineering knowledge atlas for exploring systems, learning deeply, and returning to evidence
-last_updated: "2026-12-24"
+last_updated: "2026-12-27"
 status: "active"
 colors:
   primary: "#007a35"
@@ -110,7 +110,7 @@ This is the **active design contract** for the published Atlas. It deliberately 
 
 **Visual north star:** *engineering workbench × technical manual × system topology, with editorial reading clarity*. The signature is a restrained Knowledge Spine connecting Model → Retrieval → Agent → Production. The interface has one readable narrative column, one neutral hairline, a point-sized green signal for meaningful system states, and serif typography for prose. Use geometry and labels to communicate engineering responsibility, not decorative card palettes.
 
-Do not introduce a book-cover hero, SaaS dashboard cards, fake measured KPIs, gradient text, glassmorphism, colorful dividers, marketing animations or a persistent right TOC. No arbitrary second visual system for new chapters.
+The current visual defaults avoid book-cover heroes, SaaS dashboard grids, gradient text, glassmorphism, colorful dividers, marketing animations, a persistent right TOC and arbitrary second visual systems for individual chapters. This is not immutable branding: an intentional, evidence-backed change to the shared design can revise these defaults in this document and the matching implementation together. Never invent measured KPIs.
 
 ## 2. Tokens, surfaces and contrast
 
@@ -164,9 +164,42 @@ The common shell owns only:
 
 CH08 `.lab[data-architecture-explorer]` is a decision input → interpretation → bounded loop / outer graph teaching simulator. It stacks controls and results below 54rem lab width. Its outer Graph stacks below 40rem and local loop below 32rem, retaining seven original signals, exact `loop/gated/graph` state transitions and Reset. CH09 cost teaching formula is an independently authored quantitative case whose three operands and two operators must remain in mathematical reading order on narrow screens. Keep selected state distinguishable with text, not color alone.
 
-CH08 structure-signal choices use readable ~14px labels, ~13px explanatory text and at least 44px activation height at compact widths; they must remain keyboard accessible.\n\n**Extraction threshold:** a shared Figure Shell is justified by ≥3 instances with the same reading/semantic intent. Preserve GraphCanvas's node/edge, DecisionTrace's frame control and chapter-specific simulation logic as separate APIs. Do not turn domain logic into an overly generic React component merely because boxes share a border.
+CH08 structure-signal choices use readable ~14px labels, ~13px explanatory text and at least 44px activation height at compact widths; they must remain keyboard accessible.
 
-**Teaching visual pilot (2026-12-24).** CH10 `#concept-demo` now prioritizes an aligned two-request segment matrix with explicit eligible, compute and isolation states, four ordered lookup/execution checks and the visible outcome. The original source-authored GraphCanvas stays available under a native disclosure and retains all three scenario paths. Segment blocks are illustrative, not measured tokenizer counts. CH02 `#retrieval-benchmark-demo` is a distinct, secondary Figure Shell in the canonical `#retrieval-without-vectors` section. It projects the frozen 169-section / 24-development-question evaluation into Hit@1 / Hit@5 bars, labeled per-question marks and inspectable source anchors. The primary permission lab is unchanged; retrieval hits do not establish authorization or answer correctness. Both modules use the existing semantic theme tokens; their common presentation is owned by `src/teaching-experiments.css` while the data and calculation stay chapter-specific. Use wide plates only at these named top-level hosts and retain a fluid mobile matrix, native controls, and text status. No forced graph/card abstraction; no new branding. The reference was [Learn Inference's interactive chapter](https://learn-inference.com/chapters/prerequisites/latency-throughput); Atlas retains its own visual identity.
+**Extraction threshold:** a shared Figure Shell is justified by ≥3 instances with the same reading/semantic intent. Preserve GraphCanvas's node/edge, DecisionTrace's frame control and chapter-specific simulation logic as separate APIs. Do not turn domain logic into an overly generic React component merely because boxes share a border.
+
+### Choose the visual grammar by the relationship, not by chapter
+
+| Knowledge relationship | Preferred visual grammar | Required interpretation |
+| --- | --- | --- |
+| Independent dimensions or alternatives | Flat comparison table / matrix; grouped labeled records at narrow widths | Columns compare the same attributes; rows are not steps |
+| Ordered, causal or execution sequence | Numbered track with explicit directional connectors; stack in the same order when narrow | Each arrow is a real transition; branch only where the source branches |
+| Hierarchy, dependency or graph | Tree, topology or graph with labeled edges | Keep direction, containment and dependency distinct |
+| Quantities on a common scale | Aligned bars or other honest quantitative marks with direct numeric labels | Shared units, baseline, denominator and scope; show undefined and missing distinctly |
+| Parallel prerequisites or context inventory | Aligned segments or a responsive inventory; no directional arrows | Equal placement is not evidence of temporal order |
+| Parameter trade-off or decision | Small interactive lab with explicit inputs, state and observable outcome | Label synthetic fixtures; separate proposed action from executed action |
+| A simple definition, exception or caution | Plain prose or a compact callout | No illustration required just to fill space |
+
+**Graph-first for operational relationships.** Show actors, their boundaries and directional messages as a topology; show chronological state as a connected sequence; use aligned strips for ordered segments. A table is appropriate for values that must be compared precisely, not a substitute for depicting control or data flow. Where a trace matrix helps inspection, disclose it below the primary visual. Semantic hues may identify distinct ownership or data responsibility, alongside text state and directional labels; keep the surrounding Atlas shell neutral.
+
+**One visual boundary, one reading task.** A figure or comparison should have a single dominant structure. Begin with a readable title and a short source-grounded explanation, then the expression of the relationship, then the evidence/limitations near the result. Avoid double borders, redundant pills, competing headlines and heavy color fills. Within a figure, favor alignment and hairlines; reserve separate containers for independently actionable controls or genuinely separate stages. Use color to encode state or data, not to distinguish arbitrary categories.
+
+**Responsive transformation before compression.** Long bilingual comparison tables may become stacked records with an identifiable row heading and repeated field labels; short quantitative tables can retain a single common header and compact rows. A process becomes vertical without reversing or dropping stages. Graphs may adapt their layout or offer a native disclosure when their detail is secondary. These choices must preserve reading order, accessible names, evidence and all interactions. Prefer component-width container queries to assumptions about the viewport or surrounding sidebar.
+
+**Quantitative integrity.** A percentage bar uses the same 0–100% domain for comparable values, with an exact visible number and accessible text. Decorative duplicate marks are hidden from assistive technology; the meaningful numeric content stays available. Do not imply causal improvement from an observational comparison, represent missing as zero, or introduce a measured value merely to make a chart fuller. Keep qualifying source notes, sample definitions and units readable. A source-authored example can be visually expressive without masquerading as a production measurement.
+
+#### Verified reference implementations
+
+| Reference | Visual grammar and behavior | Presentation owner |
+| --- | --- | --- |
+| CH02 `#retrieval-benchmark-demo` | Secondary figure in `#retrieval-without-vectors`, frozen 169-section / 24-development-question retrieval comparison, Hit@1 / Hit@5 and linked per-query evidence; preserve the primary permission lab; no claim of answer correctness or authorization | `src/teaching-experiments.css` |
+| CH10 `#concept-demo` | Two aligned request lanes with separate segment blocks, eligible/compute/isolation states and four ordered lookup checks; original GraphCanvas retains all three scenario paths in a native disclosure; segment blocks are not measured tokenizer counts | `src/teaching-experiments.css` |
+| CH08 `#multi-agent-runtime-lab` | Main/Worker context topology with event-specific directional message paths, fixed sequential workflow and shared-state variants; role hues identify ownership, full event trace is optional; simulated costs separate from measured evidence | `src/multi-agent-runtime.css` |
+| CH11 `#concept-demo` | Connected Bronze/Silver/Gold/governed read pipeline; solid passed transitions and dashed blocked/unchanged routes; explicit textual gate states | `src/visualization-guides.css` |
+| CH09 `#agent-eval-seven-dimensions` | One editorial plate with semantic row headings and stacked, hairline-separated records at ≤38rem figure width | `src/teaching-figures.css` |
+| CH09 `#trace-to-benchmark` | Four connected stages, horizontal above 46rem and vertical at ≤46rem; exact, shared-scale pass-rate bars with original source and limitations | `src/teaching-figures.css` |
+
+The named wide-plate hosts remain top-level; nested figures may not expand themselves outside the parent. These are examples, not mandatory templates for every chapter. Reuse an existing grammar where its meaning fits, and use the extraction threshold above rather than turning a single diagram into a generic component library. Learn Inference's [interactive chapter](https://learn-inference.com/chapters/prerequisites/latency-throughput) is a reference for compact, inspectable experiments, not an instruction to copy its brand or implementation.
 
 ## 6. Educational experiments, evidence and safety
 
@@ -191,9 +224,10 @@ Preserve one explicit scroll owner per mode. At 320/390/768/1152/1440/1728px, in
 | Shared teaching figure grammar | `src/teaching-figures.css` | `src/content-base.css` |
 | Graph topology | `src/graph-primitives.*`, authored per-chapter graph models | generated SVG screenshots |
 | Teaching decision fixtures | `src/query-route-lab.tsx`, `src/reliability-lab.tsx`, `src/agent-retry-lab.tsx` | canonical chapter claims |
-| Chapter HTML fragments and language strings | `web/assets/*.html`, `handbook/chapters/*.md` | `src/content-base.css` or the final `web/site` |
+| Canonical technical meaning | `handbook/chapters/*.md` | derived HTML, JSON or screenshots |
+| Authored chapter presentation and language strings | `web/chapters/*/index.html`, registered `web/assets/*.html` fragments | generated JSON, `src/content-base.css` or final `web/site` |
 | Product behavior | active `preview/handbook-custom/UX-CONTRACT.md` | archived history |
-| Deployment | verified `web/site` generated by CI | stale or manually copied JS/CSS |
+| Deployment | verified generated `web/site` from the exact release commit | stale or manually copied JS/CSS |
 
 Run `npm run sync-content`, `npm run build`, `npm run publish:web` inside `preview/handbook-custom`, then browser tests for current chapters and legacy regressions. Collect representative screenshot evidence at mobile/desktop in light/dark, check the actual result and render boundaries, and sync the exact verified `web/site` output into the PR branch **before** merge.
 
@@ -201,6 +235,6 @@ Vercel Git autodeployment is disabled: merging `main` **does not** mean publicat
 
 ## 9. Change policy and archives
 
-For visual enhancements, reuse the current Atlas tokens and shared components first. Modify **only the smallest authoritative layer**: content for factual text, teaching figure module for figure layout, Reader CSS for shells, graph model for edges, contract for intentional behavior changes. Avoid endless bottom-of-file override layers. A domain-specific new module is allowed when its intent is genuinely different; don't abstract one-off code.
+For visual enhancements, reuse the current Atlas tokens and shared components first. If a repeatable visual pattern or updated visual direction is demonstrably better, revise the shared design contract and corresponding source together rather than treating the previous design as a permanent limitation. Preserve technical facts, citations, accessible interaction, navigation and reading position as invariants; palette, type hierarchy, spacing and visual composition are evolvable defaults. Modify **only the smallest authoritative layer**: content for factual text, teaching figure module for figure layout, Reader CSS for shells, graph model for edges, contract for intentional behavior changes. Avoid endless bottom-of-file override layers. A domain-specific new module is allowed when its intent is genuinely different; don't abstract one-off code.
 
 Prior design decisions, historical test notes, V2/V3 evolution and temporary screenshot bug fixes are retained verbatim in [DESIGN history](docs/design-history/DESIGN-full-2026-11-06.md) and [UX history](docs/design-history/UX-CONTRACT-full-2026-11-06.md). They are context for why current choices exist, not a second active instruction set. Future dated changes should update this active contract in place and add a concise history note in `docs/design-history/` when a past rationale matters.

@@ -40,7 +40,9 @@ async function geometry(lab) {
       const page=await ctx.newPage();const errors=[];page.on("pageerror",err=>errors.push(err.message));
       await page.goto(base+"/#read/10-serving-deployment-ai-platform/concept-demo");
       const kv=page.locator("#concept-demo.atlas-prefix-guide");
-      await kv.locator(".atlas-prefix-matrix").waitFor();
+      await kv.locator(".atlas-prefix-lanes").waitFor();
+      assert.equal(await kv.locator(".atlas-prefix-lanes table").count(),0);
+      assert.equal(await kv.locator(".atlas-prefix-lanes [data-prefix-segment]").count(),8);
       await page.evaluate(()=>document.fonts.ready);
       assert.equal(await page.locator("#concept-demo").count(),1);
       const disclosure=kv.locator(".v2-graph-details");
@@ -48,8 +50,8 @@ async function geometry(lab) {
       for(let scenario=0;scenario<3;scenario++){
         await kv.locator(".v2-scenario").nth(scenario).click();
         assert.equal(await kv.getAttribute("data-scenario"),String(scenario));
-        assert.equal(await kv.locator('td[data-state="reusable"]').count(),[6,4,0][scenario]);
-        assert.equal(await kv.locator('td[data-state="isolated"]').count(),scenario===2?6:0);
+        assert.equal(await kv.locator('[data-prefix-segment][data-state="reusable"]').count(),[6,4,0][scenario]);
+        assert.equal(await kv.locator('[data-prefix-segment][data-state="isolated"]').count(),scenario===2?6:0);
         assert.equal(await kv.locator('.atlas-prefix-stages li').count(),4);
         assert.equal(await kv.locator('.atlas-prefix-outcome').getAttribute('data-blocked'),String(scenario===2));
         await geometry(kv);

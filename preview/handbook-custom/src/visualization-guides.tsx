@@ -139,40 +139,53 @@ function ScenarioButtons({cases, current, onChange, en}: {
         onClick={() => onChange(index)}>{text(item.label, en)}</button>)}
   </div>;
 }
-function Stages({scenario, en}: {scenario: Scenario; en: boolean}) {
-  return <ol className="v2-stages">
-    {scenario.stages.map((stage, index) => (
-      <li className={"v2-stage v2-stage-" + stage.state} key={index}>
-        <span className="v2-stage-number">{String(index + 1).padStart(2, "0")}</span>
-        <div><strong>{text(stage.title, en)}</strong><span>{text(stage.detail, en)}</span></div>
-        <span className="v2-stage-symbol" aria-hidden="true">
-          {stage.state === "stop" ? "×" : stage.state === "pass" ? "✓" : "·"}
-        </span>
-      </li>
-    ))}
+function DataPipeline({scenario,en}:{scenario:Scenario;en:boolean}) {
+  const layers=["Bronze","Silver","Gold",en?"Governed read":"授权读取"];
+  const names={pass:en?"Passed":"通过",stop:en?"Blocked":"拦截",hold:en?"Unchanged":"保持"};
+  return <ol className="v2-data-pipeline" aria-label={en?"Data processing boundaries":"数据处理边界"}>
+    {scenario.stages.map((stage,index)=><li key={index}>
+      <div className="v2-pipeline-node" data-pipeline-stage={index} data-state={stage.state} data-layer={index}>
+        <div className="v2-pipeline-head">
+          <svg viewBox="0 0 34 34" aria-hidden="true">
+            {index<3?<><ellipse cx="17" cy="8" rx="11" ry="4"/><path d="M6 8v17c0 3 5 5 11 5s11-2 11-5V8M6 16c0 3 5 5 11 5s11-2 11-5"/></>:<><path d="M17 3 5 8v8c0 8 5 13 12 16 7-3 12-8 12-16V8z"/><path d="m11 17 4 4 8-8"/></>}
+          </svg>
+          <div><small>{String(index+1).padStart(2,"0")}</small><strong>{layers[index]}</strong></div>
+          <span className="v2-pipeline-state">{names[stage.state]}</span>
+        </div>
+        <div className="v2-pipeline-copy"><strong>{text(stage.title,en)}</strong><span>{text(stage.detail,en)}</span></div>
+      </div>
+      {index<scenario.stages.length-1&&<div className="v2-pipeline-edge" data-pipeline-edge={index} data-active={stage.state==="pass"} aria-hidden="true">
+        <svg viewBox="0 0 16 23"><path d="M8 1v19m-5-6 5 6 5-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+      </div>}
+    </li>)}
   </ol>;
 }
 /** Aligned illustrative segments expose exact-prefix divergence without
  * treating a segment as one actual tokenizer token. The authorized matched
  * count comes from the existing scenario, not from text similarity. */
-function PrefixMatrix({scenario, en}: {scenario: typeof kvCases[number]; en: boolean}) {
+function PrefixLanes({scenario, en}: {scenario: typeof kvCases[number]; en: boolean}) {
   const firstDifference = scenario.a.findIndex((segment,i) => segment !== scenario.b[i]);
   const common = firstDifference < 0 ? scenario.a.length : firstDifference;
   const isolated = scenario.matched === 0;
   const states: Record<string, Copy> = {
     reusable: ["可复用", "Eligible"], compute: ["计算", "Compute"], isolated: ["隔离", "Isolated"],
   };
-  return <table className="atlas-prefix-matrix" aria-label={en ? "Aligned illustrative request segments" : "两个请求的示意前缀段对齐"}>
-    <thead><tr><th scope="col"><span className="sr-only">{en ? "Request" : "请求"}</span></th>
-      {scenario.a.map((_,i) => <th key={i} scope="col">{String(i+1).padStart(2,"0")}</th>)}</tr></thead>
-    <tbody>{(["A","B"] as const).map(request => <tr key={request}>
-      <th scope="row">{request}</th>
-      {(request === "A" ? scenario.a : scenario.b).map((segment,i) => {
-        const state = i < scenario.matched ? "reusable" : isolated && i < common ? "isolated" : "compute";
-        return <td key={i} data-state={state}><strong>{segment}</strong><small>{text(states[state],en)}</small></td>;
+  return <div className="atlas-prefix-lanes" aria-label={en?"Aligned illustrative request segments":"两个请求的示意前缀段对齐"}>
+    <div className="atlas-prefix-boundary" data-blocked={isolated}>
+      <span>{isolated?(en?"Scope blocks reuse":"作用域阻断复用"):(en?"Compatible prefix":"兼容前缀")}</span>
+      <strong>{scenario.matched}/{scenario.a.length} {en?"segments":"段"}</strong>
+    </div>
+    {(["A","B"] as const).map(request=><div className="atlas-prefix-lane" key={request} aria-label={(en?"Request ":"请求 ")+request}>
+      <div className="atlas-prefix-request">{request}</div>
+      {(request==="A"?scenario.a:scenario.b).map((segment,i)=>{
+        const state=i<scenario.matched?"reusable":isolated&&i<common?"isolated":"compute";
+        return <div className="atlas-prefix-segment" data-prefix-segment data-state={state} data-position={i+1} key={i}>
+          <small>{String(i+1).padStart(2,"0")}</small><strong>{segment}</strong><span>{text(states[state],en)}</span>
+        </div>;
       })}
-    </tr>)}</tbody>
-  </table>;
+    </div>)}
+    <p className="atlas-prefix-line-note">{en?"Aligned slots show the same segment positions; equal text is not enough across trust scopes.":"两条请求的段位置对齐；不同信任域即使文字相同也不能直接复用。"}</p>
+  </div>;
 }
 function PrefixGuide({en}: {en:boolean}) {
   const [selected, setSelected] = useState(0);
@@ -185,7 +198,7 @@ function PrefixGuide({en}: {en:boolean}) {
         : "对比兼容、提前分叉与租户隔离的请求。这是机制教学图，不是真实推理引擎 Trace。"}</p>
     </header>
     <ScenarioButtons cases={kvCases} current={selected} onChange={setSelected} en={en}/>
-    <PrefixMatrix scenario={scenario} en={en}/>
+    <PrefixLanes scenario={scenario} en={en}/>
     <div className="atlas-prefix-legend" aria-label={en ? "Legend" : "状态说明"}>
       <span data-state="reusable">{en ? "Eligible if compatible and cached" : "满足条件时可复用"}</span>
       <span data-state="compute">{en ? "Independent computation" : "独立计算"}</span>
@@ -205,33 +218,31 @@ function PrefixGuide({en}: {en:boolean}) {
       <summary>{en ? "Inspect the cache-key and execution path graph" : "展开 Cache Key 与执行路径图"}</summary>
       <PrefixServingGraph scenario={selected} en={en}/>
     </details>
-    <p className="atlas-experiment-caption">{en ? "Based on CH10 §§10.2–10.8. Each cell represents an illustrative segment, not a measured token count. Prefix reuse never implies sharing mutable Agent session state or skipping Decode."
-      : "对应 CH10 §10.2–10.8：每格仅示意 token 段，并非真实 token 数量；Prefix 复用不代表共享可变 Agent 会话，也不意味着跳过 Decode。"}</p>
+    <p className="atlas-experiment-caption">{en ? "Based on CH10 §§10.2–10.8. Each block represents an illustrative segment, not a measured token count. Prefix reuse never implies sharing mutable Agent session state or skipping Decode."
+      : "对应 CH10 §10.2–10.8：每块仅示意 token 段，并非真实 token 数量；Prefix 复用不代表共享可变 Agent 会话，也不意味着跳过 Decode。"}</p>
   </section>;
 }
 
 function DataGuide({en}: {en:boolean}) {
   const [selected, setSelected] = useState(0);
   const scenario = dataCases[selected];
-  return <section id="concept-demo" className="v2-guide" aria-labelledby="v2-guide-title" data-viz-version="2">
+  return <section id="concept-demo" className="v2-guide v2-data-guide" aria-labelledby="v2-guide-title" data-viz-version="2">
     <div className="v2-guide-header">
-      <span className="v2-eyebrow">11 / DATA PLANE / CORRECTNESS LAB</span>
+
       <h3 id="v2-guide-title">{en ? "Where does the data contract hold?" : "数据正确性在哪一道边界得到保证？"}</h3>
       <p>{en ? "Follow an event through Bronze, Silver, Gold and the authorized read. Outcomes are illustrative policies, not a running pipeline."
         : "观察事件经过 Bronze、Silver、Gold 与授权读取时的不同结果。仅为策略示意，不执行真实数据管道。"}</p>
     </div>
     <ScenarioButtons cases={dataCases} current={selected} onChange={setSelected} en={en}/>
-    <div className="v2-guide-layout">
-      <div className="v2-main">
-        <div className="v2-diagram-label">{en ? "EVENT / READ REQUEST" : "事件 / 读取请求"}</div>
-        <p className="v2-case-input">{text(scenario.input,en)}</p>
-        <div className="v2-insight" aria-live="polite" aria-atomic="true" key={selected}>
-          <span>{en ? "CONTRACT OUTCOME" : "契约结果"}</span>
-          <strong>{text(scenario.result,en)}</strong>
-          <p>{text(scenario.reason,en)}</p>
-        </div>
-      </div>
-      <div className="v2-trace"><span className="v2-diagram-label">{en ? "BOUNDARIES / CHECKS" : "系统边界 / 检查"}</span><Stages scenario={scenario} en={en}/></div>
+    <div className="v2-data-input">
+      <div className="v2-diagram-label">{en ? "EVENT / READ REQUEST" : "事件 / 读取请求"}</div>
+      <p className="v2-case-input">{text(scenario.input,en)}</p>
+    </div>
+    <DataPipeline scenario={scenario} en={en}/>
+    <div className="v2-insight" aria-live="polite" aria-atomic="true" key={selected}>
+      <span>{en ? "CONTRACT OUTCOME" : "契约结果"}</span>
+      <strong>{text(scenario.result,en)}</strong>
+      <p>{text(scenario.reason,en)}</p>
     </div>
     <p className="v2-source-note">{en ? "Based on CH11 §§11.1–11.8. Bronze/Silver/Gold names responsibilities; they do not guarantee exactly-once effects or authorized SQL execution."
       : "对应 CH11 §11.1–11.8：Bronze/Silver/Gold 是责任分层，不自动保证 exactly-once 业务效果或 SQL 授权。"}</p>

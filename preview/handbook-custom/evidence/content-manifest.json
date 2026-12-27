@@ -33,7 +33,7 @@
     "slug": "06-skills-routing",
     "sections": 7,
     "supplements": 5,
-    "characters": 15112
+    "characters": 15194
   },
   {
     "slug": "07-memory-context-engineering",
@@ -45,13 +45,13 @@
     "slug": "08-agent-orchestration",
     "sections": 19,
     "supplements": 14,
-    "characters": 30583
+    "characters": 32299
   },
   {
     "slug": "09-reliability-evaluation-observability",
     "sections": 35,
     "supplements": 15,
-    "characters": 46392
+    "characters": 47841
   },
   {
     "slug": "10-serving-deployment-ai-platform",
