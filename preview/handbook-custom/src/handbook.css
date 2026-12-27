@@ -1559,8 +1559,8 @@ body,
 }
 @media (max-width: 640px) {
   .chapter-body .co {
-    padding: 1rem !important;
-    margin: 1.5rem 0 !important;
+    padding: .75rem !important;
+    margin: 1rem 0 !important;
   }
 }
 .chapter-body .bfs-tag {
@@ -1952,7 +1952,16 @@ button:disabled {
   .chapter-body .bfs-canvas,
   .chapter-body .co,
   .chapter-body .arch-canvas {
-    padding: 1rem;
+    padding: .75rem;
+    margin-block: 1rem;
+  }
+  .chapter-body .bfs-card,
+  .chapter-body .cd {
+    padding: .75rem;
+  }
+  .chapter-body .bfs-head {
+    padding-bottom: .65rem;
+    margin-bottom: .75rem;
   }
   .chapter-body .grid,
   .chapter-body .bfs-grid {
@@ -1960,6 +1969,11 @@ button:disabled {
   }
   .chapter-body .sub {
     font-size: 1.125em;
+    margin-block: 1.5rem .65rem;
+  }
+  .chapter-body .lead { margin-bottom: 1rem; }
+  .chapter-body .canonical-content > div > section:not(.ch) {
+    margin-top: 1.5rem;
   }
   .reader h1 {
     font-size: 1.125rem;
@@ -4096,6 +4110,11 @@ body {
 .chapter-body .canonical-content .ch > p {
   line-height: 1.85;
 }
+@media (max-width: 767px) {
+  .chapter-body .canonical-content > div > :is(.ch, section) > p {
+    line-height: 1.7;
+  }
+}
 .chapter-body .canonical-content .ch > pre,
 .chapter-body .canonical-content .ch > :is(pre, code, kbd, samp) {
   font-family: var(--font-mono);
@@ -4123,16 +4142,29 @@ body {
 @media (max-width: 767px) {
   .atlas-shell,
   .notebook-shell {
-    padding: 2.25rem 1.25rem 4rem;
+    padding: 1.25rem 1rem 2.5rem;
   }
   .atlas-intro {
-    padding-bottom: 2.25rem;
+    padding-bottom: 1.25rem;
   }
+  .atlas-intro h1,
+  .atlas-lede { margin-top: .75rem; }
+  .atlas-start-link { margin-top: 1rem; }
+  .atlas-search { margin-top: 1rem; }
+  .atlas-meta { margin-top: .75rem; }
   .atlas-group {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
-    padding: 1.5rem 0;
+    gap: .35rem;
+    padding: 1rem 0;
   }
+  .atlas-node {
+    grid-template-columns: .875rem 1.15rem minmax(0, 1fr);
+    gap: .45rem;
+    padding-block: .65rem;
+    padding-right: .25rem;
+  }
+  .atlas-node-copy { gap: .2rem; }
+  .atlas-node-actions { gap: 0; }
   .atlas-group-heading {
     padding-top: 0;
   }
